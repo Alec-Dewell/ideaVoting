@@ -5,10 +5,12 @@ import { getIdea } from '../api.ts';
 import { IdeaFacts } from '../IdeaFacts.tsx';
 import { LoadFailed } from '../LoadFailed.tsx';
 import { useLoad } from '../useLoad.ts';
+import { VoteButton } from '../VoteButton.tsx';
+import { Voters } from '../Voters.tsx';
 
 export function IdeaPage({ user }: { user: CurrentUser }) {
   const ideaId = useParams()['ideaId'] ?? '';
-  const { loaded, tryAgain } = useLoad(
+  const { loaded, tryAgain, update } = useLoad(
     useCallback(
       (signal: AbortSignal) => getIdea(user.id, ideaId, signal),
       [user.id, ideaId],
@@ -43,11 +45,20 @@ export function IdeaPage({ user }: { user: CurrentUser }) {
         <h2>{idea.title}</h2>
         {idea.publicSummary && <p>{idea.publicSummary}</p>}
         <IdeaFacts idea={idea} />
+        <VoteButton
+          idea={idea}
+          userId={user.id}
+          onVoted={(changed) => update(() => changed)}
+        />
         <p>
           <a href={idea.jiraUrl} target="_blank" rel="noreferrer">
             See this idea in Jira (opens in a new tab)
           </a>
         </p>
+        {user.role !== 'staff' && (
+          // A new key loads the names again when the total changes.
+          <Voters key={idea.voteCount} userId={user.id} ideaId={idea.id} />
+        )}
       </article>
     </>
   );

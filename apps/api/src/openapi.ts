@@ -11,6 +11,7 @@ import {
   ideaSchema,
   ideasSchema,
   refreshResultSchema,
+  votersSchema,
 } from '@idea-voting/shared';
 import { z } from 'zod';
 
@@ -89,6 +90,39 @@ registry.registerPath({
   responses: {
     200: json('The idea', ideaSchema),
     401: notSignedIn,
+    404: notFound,
+  },
+});
+
+for (const [method, summary] of [
+  ['put', 'Vote for an idea. Voting twice changes nothing'],
+  ['delete', 'Remove your vote'],
+] as const) {
+  registry.registerPath({
+    method,
+    path: '/api/ideas/{ideaId}/vote',
+    summary,
+    security: signedIn,
+    request: { params: z.object({ ideaId: z.string() }) },
+    responses: {
+      200: json('The idea with its new total', ideaSchema),
+      401: notSignedIn,
+      404: notFound,
+      409: json('Voting has closed', errorSchema),
+    },
+  });
+}
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/ideas/{ideaId}/voters',
+  summary: 'Who voted for an idea (PMs and admins)',
+  security: signedIn,
+  request: { params: z.object({ ideaId: z.string() }) },
+  responses: {
+    200: json('The people who voted', votersSchema),
+    401: notSignedIn,
+    403: json('Not a PM or an admin', errorSchema),
     404: notFound,
   },
 });

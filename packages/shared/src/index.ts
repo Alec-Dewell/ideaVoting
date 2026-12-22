@@ -73,9 +73,21 @@ export const ideaSchema = z.object({
   publicSummary: z.string().nullable(),
   status: ideaStatusSchema,
   createdAt: z.iso.datetime(),
+  /** Whether the person asking has voted for this idea. */
+  hasVoted: z.boolean(),
   voteCount: z.number().int().nonnegative(),
   commentCount: z.number().int().nonnegative(),
   jiraUrl: z.url({ protocol: /^https$/ }),
 });
 export const ideasSchema = z.array(ideaSchema);
 export type Idea = z.infer<typeof ideaSchema>;
+
+/** Who voted. Sent to PMs and admins only. */
+export const votersSchema = z.array(
+  z.object({
+    userId: z.string(),
+    displayName: z.string(),
+    votedAt: z.iso.datetime(),
+  }),
+);
+export type Voters = z.infer<typeof votersSchema>;

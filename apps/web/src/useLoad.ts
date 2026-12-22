@@ -31,7 +31,16 @@ export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>) {
   }, [load, attempt]);
 
   const tryAgain = useCallback(() => setAttempt((n) => n + 1), []);
+  /** Changes what was loaded, for example after saving something. */
+  const update = useCallback((change: (data: T) => T) => {
+    setLatest((now) =>
+      now?.result.state === 'ready'
+        ? { ...now, result: { ...now.result, data: change(now.result.data) } }
+        : now,
+    );
+  }, []);
+
   const isCurrent = latest?.load === load && latest.attempt === attempt;
   const loaded: Loaded<T> = isCurrent ? latest.result : { state: 'loading' };
-  return { loaded, tryAgain };
+  return { loaded, tryAgain, update };
 }

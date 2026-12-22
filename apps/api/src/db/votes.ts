@@ -1,6 +1,6 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from './database.ts';
-import { voteHistory, votes } from './schema.ts';
+import { users, voteHistory, votes } from './schema.ts';
 
 interface VoteChange {
   userId: string;
@@ -44,4 +44,29 @@ export function removeVote(
       .values({ userId, jiraIssueId, action: 'removed', createdAt: now })
       .run();
   });
+}
+
+/** Which of these ideas the person has voted for. */
+export function findVotedIdeas(db: Database, userId: string, ids: string[]) {
+  const rows = db
+    .select({ id: votes.jiraIssueId })
+    .from(votes)
+    .where(and(eq(votes.userId, userId), inArray(votes.jiraIssueId, ids)))
+    .all();
+  return new Set(rows.map((row) => row.id));
+}
+
+/** Everyone who has voted for an idea, including people who have left. */
+export function listVoters(db: Database, jiraIssueId: string) {
+  return db
+    .select({
+      userId: users.id,
+      displayName: users.displayName,
+      votedAt: votes.votedAt,
+    })
+    .from(votes)
+    .innerJoin(users, eq(users.id, votes.userId))
+    .where(eq(votes.jiraIssueId, jiraIssueId))
+    .orderBy(users.displayName)
+    .all();
 }

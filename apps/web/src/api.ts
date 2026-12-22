@@ -4,6 +4,7 @@ import {
   demoUsersSchema,
   ideaSchema,
   ideasSchema,
+  votersSchema,
 } from '@idea-voting/shared';
 import type { z } from 'zod';
 
@@ -23,8 +24,10 @@ async function callApi<T>(
   schema: z.ZodType<T>,
   userId: string,
   signal?: AbortSignal,
+  method = 'GET',
 ): Promise<T> {
   const response = await fetch(`/api${path}`, {
+    method,
     signal: signal ?? null,
     headers: { [DEMO_USER_HEADER]: userId },
   });
@@ -52,3 +55,25 @@ export const getIdeas = (
 
 export const getIdea = (userId: string, id: string, signal?: AbortSignal) =>
   callApi(`/ideas/${encodeURIComponent(id)}`, ideaSchema, userId, signal);
+
+/** Adds or removes your vote. Answers with the idea and its new total. */
+export const setVote = (userId: string, ideaId: string, voted: boolean) =>
+  callApi(
+    `/ideas/${encodeURIComponent(ideaId)}/vote`,
+    ideaSchema,
+    userId,
+    undefined,
+    voted ? 'PUT' : 'DELETE',
+  );
+
+export const getVoters = (
+  userId: string,
+  ideaId: string,
+  signal?: AbortSignal,
+) =>
+  callApi(
+    `/ideas/${encodeURIComponent(ideaId)}/voters`,
+    votersSchema,
+    userId,
+    signal,
+  );

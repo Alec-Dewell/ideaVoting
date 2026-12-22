@@ -3,6 +3,7 @@ import {
   demoUsersSchema,
   ideaSchema,
   ideasSchema,
+  votersSchema,
 } from '@idea-voting/shared';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
@@ -10,9 +11,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.ts';
 import { openDatabase, type Database } from './db/database.ts';
 import { listVisibleIdeas } from './db/ideas.ts';
-import { boardAccess, comments, ideas } from './db/schema.ts';
+import { boardAccess, comments, ideas, voteHistory } from './db/schema.ts';
 import { seedIfEmpty } from './db/seed.ts';
 import { createRefresher } from './ideas/refresh.ts';
+import { FRONT_OFFICE_STATUS } from './jira/fake-ideas.ts';
 import { createFakeJira, type FakeJira } from './jira/fake.ts';
 import { createRoutes } from './routes.ts';
 
@@ -29,7 +31,7 @@ afterEach(() => {
 });
 
 function send(
-  method: 'get' | 'post',
+  method: 'get' | 'post' | 'put' | 'delete',
   path: string,
   userId?: string,
   userSwitcher = true,
@@ -188,5 +190,120 @@ describe('ideas', () => {
   it('answers an empty list when a board has no ideas', async () => {
     db.delete(ideas).run();
     expect(await listFor('sam-staff')).toEqual([]);
+  });
+});
+
+describe('voting', () => {
+  beforeEach(async () => {
+    await createRefresher(db, jira).refresh();
+  });
+  const vote = (userId: string, id = '1002') =>
+    send('put', `/api/ideas/${id}/vote`, userId);
+  const unvote = (userId: string, id = '1002') =>
+    send('delete', `/api/ideas/${id}/vote`, userId);
+  const historyFor = (id: string) =>
+    db
+      .select({ userId: voteHistory.userId, action: voteHistory.action })
+      .from(voteHistory)
+      .where(eq(voteHistory.jiraIssueId, id))
+      .orderBy(voteHistory.id)
+      .all();
+
+  it('adds one vote, even when sent several times at once', async () => {
+    const answers = await Promise.all(
+      Array.from({ length: 5 }, () => vote('sam-staff')),
+    );
+    for (const { body } of answers) {
+      expect(ideaSchema.parse(body)).toMatchObject({
+        voteCount: 1,
+        hasVoted: true,
+      });
+    }
+    expect(historyFor('1002')).toEqual([
+      { userId: 'sam-staff', action: 'added' },
+    ]);
+  });
+
+  it('removes a vote, and records it once', async () => {
+    await vote('sam-staff');
+    await unvote('sam-staff');
+    const response = await unvote('sam-staff');
+    expect(ideaSchema.parse(response.body)).toMatchObject({
+      voteCount: 0,
+      hasVoted: false,
+    });
+    expect(historyFor('1002')).toHaveLength(2);
+  });
+
+  it('only ever changes your own vote', async () => {
+    await vote('terry-staff');
+    await vote('sam-staff');
+    const response = await unvote('sam-staff');
+    expect(ideaSchema.parse(response.body).voteCount).toBe(1);
+  });
+
+  it('is refused once voting has closed, and votes stay as they were', async () => {
+    const idea = jira.ideas.get('1001');
+    if (idea) idea.statusId = FRONT_OFFICE_STATUS.delivery;
+    await createRefresher(db, jira).refresh();
+    expect((await vote('sam-staff', '1001')).status).toBe(409);
+    expect((await unvote('terry-staff', '1001')).status).toBe(409);
+    const response = await get('/api/ideas/1001', 'terry-staff');
+    expect(response.body).toMatchObject({ voteCount: 3, hasVoted: true });
+  });
+
+  it('is refused when a PM turns the flag off', async () => {
+    const idea = jira.ideas.get('1002');
+    if (idea) idea.openToVoting = false;
+    await createRefresher(db, jira).refresh();
+    expect((await vote('sam-staff')).status).toBe(404);
+    expect(historyFor('1002')).toEqual([]);
+  });
+
+  it('is refused for a board the person cannot see', async () => {
+    expect((await vote('sam-staff', '2001')).status).toBe(404);
+  });
+
+  it('is refused for someone who has left', async () => {
+    expect((await vote('lee-left')).status).toBe(401);
+  });
+
+  it('works while Jira is unavailable', async () => {
+    jira.behaviour.failing = true;
+    expect((await vote('sam-staff')).status).toBe(200);
+  });
+});
+
+describe('voter names', () => {
+  beforeEach(async () => {
+    await createRefresher(db, jira).refresh();
+  });
+
+  it.each(['pat-pm', 'alex-admin'])('are shown to %s', async (userId) => {
+    const response = await get('/api/ideas/1001/voters', userId);
+    const names = votersSchema.parse(response.body).map((v) => v.displayName);
+    // Lee has left, but the vote still counts.
+    expect(names).toEqual(['Lee Leaver', 'Pat Placeholder', 'Terry Test']);
+  });
+
+  it('are refused to staff, and never sent with an idea', async () => {
+    expect((await get('/api/ideas/1001/voters', 'sam-staff')).status).toBe(403);
+    for (const path of ['/api/ideas/1001', '/api/boards/front-office/ideas']) {
+      const { text } = await get(path, 'sam-staff');
+      expect(text).not.toContain('Terry');
+      expect(text).not.toContain('terry-staff');
+    }
+  });
+
+  it('are refused to a PM who cannot see the board', async () => {
+    db.delete(boardAccess)
+      .where(
+        and(
+          eq(boardAccess.userId, 'pat-pm'),
+          eq(boardAccess.boardId, 'operations'),
+        ),
+      )
+      .run();
+    expect((await get('/api/ideas/2001/voters', 'pat-pm')).status).toBe(404);
   });
 });

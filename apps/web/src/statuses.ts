@@ -7,6 +7,12 @@ export const STATUS_NAMES: Record<IdeaStatus, string> = {
   'not-going-ahead': 'Not going ahead',
 };
 
+export const SORTS = { newest: 'Newest', votes: 'Most votes' } as const;
+export type Sort = keyof typeof SORTS;
+
+export const readSort = (value: string | null): Sort =>
+  value === 'votes' ? 'votes' : 'newest';
+
 /** The tabs on the list, in order. IV-21 adds "Not going ahead". */
 export const TABS = ['open-for-votes', 'in-progress', 'released'] as const;
 export type Tab = (typeof TABS)[number];

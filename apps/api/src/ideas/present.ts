@@ -5,6 +5,7 @@ import {
   countVotes,
   type VisibleIdea,
 } from '../db/ideas.ts';
+import { findVotedIdeas } from '../db/votes.ts';
 
 // A placeholder. IV-2 adds the real address.
 const JIRA_ADDRESS = 'https://example.com/browse';
@@ -13,9 +14,14 @@ const JIRA_ADDRESS = 'https://example.com/browse';
  * Turns database rows into what the page receives. Each field is listed, so
  * adding a column to the database never sends it to the page by accident.
  */
-export function presentIdeas(db: Database, ideas: VisibleIdea[]): Idea[] {
+export function presentIdeas(
+  db: Database,
+  ideas: VisibleIdea[],
+  userId: string,
+): Idea[] {
   const ids = ideas.map((idea) => idea.jiraIssueId);
   const voteCounts = countVotes(db, ids);
+  const voted = findVotedIdeas(db, userId, ids);
   const commentCounts = countVisibleComments(db, ids);
   return ideas.map((idea) => ({
     id: idea.jiraIssueId,
@@ -24,6 +30,7 @@ export function presentIdeas(db: Database, ideas: VisibleIdea[]): Idea[] {
     publicSummary: idea.publicSummary,
     status: idea.status,
     createdAt: idea.createdAt.toISOString(),
+    hasVoted: voted.has(idea.jiraIssueId),
     voteCount: voteCounts.get(idea.jiraIssueId) ?? 0,
     commentCount: commentCounts.get(idea.jiraIssueId) ?? 0,
     jiraUrl: `${JIRA_ADDRESS}/${encodeURIComponent(idea.jiraKey)}`,

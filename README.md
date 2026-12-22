@@ -33,11 +33,11 @@ To see what happens when the API is down, run only the page with `npm run dev -w
 
 ## Check your changes
 
-| Command            | What it does                                                   |
-| ------------------ | -------------------------------------------------------------- |
-| `npm run check`    | Checks formatting, linting and types, then runs the tests      |
-| `npm run test:e2e` | Runs the browser tests. It starts the app if it is not running |
-| `npm run format`   | Fixes the formatting                                           |
+| Command            | What it does                                              |
+| ------------------ | --------------------------------------------------------- |
+| `npm run check`    | Checks formatting, linting and types, then runs the tests |
+| `npm run test:e2e` | Runs the browser tests on a separate copy of the app      |
+| `npm run format`   | Fixes the formatting                                      |
 
 The same checks run on every pull request.
 

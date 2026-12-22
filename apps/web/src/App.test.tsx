@@ -148,3 +148,90 @@ describe('the idea page', () => {
     );
   });
 });
+
+describe('voting', () => {
+  it('adds and removes a vote from the list', async () => {
+    open();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Vote: Bigger text' }),
+    );
+    const remove = await screen.findByRole('button', {
+      name: 'Remove vote: Bigger text',
+    });
+    expect(remove.closest('li')).toHaveTextContent('2 votes');
+    fireEvent.click(remove);
+    const add = await screen.findByRole('button', {
+      name: 'Vote: Bigger text',
+    });
+    expect(add.closest('li')).toHaveTextContent('1 vote');
+  });
+
+  it('sends one request when the button is clicked repeatedly', async () => {
+    open();
+    const button = await screen.findByRole('button', {
+      name: 'Vote: Bigger text',
+    });
+    api.fetchMock.mockClear();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await screen.findByRole('button', { name: 'Remove vote: Bigger text' });
+    expect(api.fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('says so when voting closed after the page loaded', async () => {
+    open();
+    const button = await screen.findByRole('button', {
+      name: 'Vote: Bigger text',
+    });
+    const idea = api.ideas[0];
+    if (idea) idea.status = 'in-progress';
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Voting on this idea has closed.',
+    );
+  });
+
+  it('says so when the vote was not saved', async () => {
+    open();
+    const button = await screen.findByRole('button', {
+      name: 'Vote: Bigger text',
+    });
+    api.fetchMock.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(button);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your vote was not saved. Try again.',
+    );
+  });
+
+  it('shows your vote but no button once voting has closed', async () => {
+    const idea = api.ideas[2];
+    if (idea) idea.hasVoted = true;
+    open('/ideas/3');
+    expect(await screen.findByText('You voted for this idea.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /vote/i })).toBeNull();
+  });
+
+  it('sorts by newest or most votes', async () => {
+    open();
+    const titles = () =>
+      screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const sort = await screen.findByLabelText('Sort by');
+    expect(titles()).toEqual(['Bigger text', 'Meeting notes']);
+    fireEvent.change(sort, { target: { value: 'votes' } });
+    expect(titles()).toEqual(['Meeting notes', 'Bigger text']);
+  });
+
+  it('shows voter names to a PM', async () => {
+    open('/ideas/1', 'pat-pm');
+    expect(await screen.findByText('Terry Test')).toBeVisible();
+  });
+
+  it('does not ask for voter names for staff', async () => {
+    open('/ideas/1');
+    await screen.findByRole('button', { name: 'Vote: Bigger text' });
+    expect(screen.queryByText('Who voted')).toBeNull();
+    const paths = api.fetchMock.mock.calls.map(([path]) => path);
+    expect(paths).not.toContain('/api/ideas/1/voters');
+  });
+});

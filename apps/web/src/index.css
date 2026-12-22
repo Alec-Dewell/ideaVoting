@@ -72,6 +72,20 @@ button {
   cursor: pointer;
 }
 
+button.quiet {
+  color: var(--navy);
+  background: var(--white);
+}
+
+button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.vote {
+  margin-top: 0.75rem;
+}
+
 header {
   color: var(--white);
   background: var(--navy);
@@ -134,7 +148,7 @@ label {
 .ideas {
   display: grid;
   gap: 1rem;
-  margin: 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
