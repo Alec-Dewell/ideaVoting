@@ -11,13 +11,16 @@ This repository is public. Keep the detailed plan and anything about the organis
 ## Architecture
 
 ```text
-Browser (React)  ->  API (Express)  ->  Database (IV-17)
+Browser (React)  ->  API (Express)  ->  Database (SQLite)
                           |
-                          ->  Jira interface (IV-34)  ->  fake Jira, later the real one
+                          ->  Jira interface  ->  fake Jira, later the real one
 ```
 
 - The web page holds no security rules, because anyone can change what runs in their own browser. The API makes every decision.
-- The database and the Jira interface do not exist yet. The tickets shown add them.
+- The app talks to Jira only through the interface in `apps/api/src/jira/client.ts`. `JIRA_MODE` picks the version, and only the fake exists. Any version must pass the tests in `contract.ts`.
+- All database code is in `apps/api/src/db`. Keep it there, because it must be rewritten for Azure SQL if the app goes live.
+- `apps/api/src/ideas` copies ideas from Jira and decides which ones people see. The status map for each board is in `board-statuses.ts`.
+- The ideas table is only a copy of Jira. Votes and comments are not linked to it, so it can be rebuilt without losing them. Votes live only in this database.
 - The approved build plan and data model are in the description of IV-14.
 
 ## Folders
@@ -35,6 +38,8 @@ e2e               browser tests
 - `npm run check`: formatting, linting, types and tests
 - `npm run test:e2e`: browser tests
 - `npm run format`: fix formatting
+- `npm run db:reset`: delete the local database and create it again with made-up data
+- `npm run db:generate`: write a migration after changing `schema.ts`. Never edit a migration that has been merged
 
 Run `npm run check` and `npm run test:e2e` before opening a pull request.
 
@@ -43,6 +48,8 @@ Run `npm run check` and `npm run test:e2e` before opening a pull request.
 - Node runs the TypeScript files directly, so imports include the `.ts` extension, and enums and other syntax that needs compiling are not allowed.
 - Check every request body with `validateBody`, and every answer the page receives with a schema from `packages/shared`.
 - Add each new route to `apps/api/src/openapi.ts`, using the same schema that checks it.
+- `apps/api/src/ideas/present.ts` lists every field about an idea that the page receives. Add a field there only when people should see it.
+- Only `apps/api/src/current-user.ts` decides who is asking. Routes use `currentUser(res)`, and every route in `routes.ts` needs a known user.
 - The API listens on 127.0.0.1 only. Do not change this.
 - TypeScript stays on version 6.0 until `typescript-eslint` supports version 7.
 
