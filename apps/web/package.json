@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@idea-voting/shared": "0.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

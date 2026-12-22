@@ -73,6 +73,10 @@ export const ideaSchema = z.object({
   publicSummary: z.string().nullable(),
   status: ideaStatusSchema,
   createdAt: z.iso.datetime(),
+  releasedAt: z.iso.datetime().nullable(),
+  /** How many people it affects, from 1 to 5. */
+  reach: z.number().int().min(1).max(5).nullable(),
+  valueAreas: z.array(valueAreaSchema),
   /** Whether the person asking has voted for this idea. */
   hasVoted: z.boolean(),
   voteCount: z.number().int().nonnegative(),

@@ -5,13 +5,12 @@ test('you can switch between made-up people', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Idea Voting',
   );
-  await expect(page.getByTestId('current-user')).toHaveText(
-    'Sam Sample (Staff)',
-  );
-  await page.getByLabel('Switch user').selectOption('pat-pm');
-  await expect(page.getByTestId('current-user')).toHaveText(
-    'Pat Placeholder (Product manager)',
-  );
+  const switcher = page.getByLabel('Viewing as');
+  await expect(switcher).toHaveValue('sam-staff');
+  await switcher.selectOption('pat-pm');
+  await expect(switcher).toHaveValue('pat-pm');
+  // Only people with two boards get this menu.
+  await expect(page.getByLabel('Board')).toBeVisible();
 });
 
 test('the page recovers after the API was unavailable', async ({ page }) => {
@@ -21,7 +20,7 @@ test('the page recovers after the API was unavailable', async ({ page }) => {
 
   await page.unroute('**/api/me');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByTestId('current-user')).toBeVisible();
+  await expect(page.getByLabel('Viewing as')).toBeVisible();
 });
 
 test('the Swagger page lists the health check', async ({ page }) => {

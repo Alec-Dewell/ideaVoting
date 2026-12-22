@@ -61,26 +61,37 @@ export function App() {
           )}
         </div>
       </header>
-      <main className="width">
-        {loaded.state === 'loading' && <p role="status">Loading…</p>}
-        {loaded.state === 'failed' && (
+      {loaded.state === 'loading' && (
+        <main className="width">
+          <p role="status">Loading…</p>
+        </main>
+      )}
+      {loaded.state === 'failed' && (
+        <main className="width">
           <LoadFailed error={loaded.error} onTryAgain={retry} />
-        )}
-        {loaded.state === 'ready' && (
-          <Routes>
-            <Route path="/" element={<IdeaListPage user={loaded.data.me} />} />
-            <Route
-              path="/boards/:boardId"
-              element={<IdeaListPage user={loaded.data.me} />}
-            />
-            <Route
-              path="/ideas/:ideaId"
-              element={<IdeaPage user={loaded.data.me} />}
-            />
-            <Route path="*" element={<p>This page does not exist.</p>} />
-          </Routes>
-        )}
-      </main>
+        </main>
+      )}
+      {loaded.state === 'ready' && (
+        <Routes>
+          <Route path="/" element={<IdeaListPage user={loaded.data.me} />} />
+          <Route
+            path="/boards/:boardId"
+            element={<IdeaListPage user={loaded.data.me} />}
+          />
+          <Route
+            path="/ideas/:ideaId"
+            element={<IdeaPage user={loaded.data.me} />}
+          />
+          <Route
+            path="*"
+            element={
+              <main className="width">
+                <p>This page does not exist.</p>
+              </main>
+            }
+          />
+        </Routes>
+      )}
     </>
   );
 }

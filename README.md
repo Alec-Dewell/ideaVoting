@@ -24,7 +24,7 @@ npm run dev
 
 Then open:
 
-- the page: <http://127.0.0.1:5173>. Use the menu to switch between made-up people.
+- the page: <http://127.0.0.1:5173>. Use the "Viewing as" menu to switch between made-up people.
 - the Swagger page, which describes the API: <http://127.0.0.1:5173/api/docs/>
 
 Press `Ctrl+C` to stop.
