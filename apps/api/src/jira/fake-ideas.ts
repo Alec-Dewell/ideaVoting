@@ -131,7 +131,19 @@ export function buildFakeIdeas(now: Date): StoredIdea[] {
     idea('FRONT', 12, 'Animated backgrounds', front.parked, {
       publicSummary: 'Moving pictures behind each page.',
       reason: 'It would slow the page down for people on older laptops.',
+      openToVoting: true,
       reach: 1,
+    }),
+    // Parked without a reason.
+    idea('FRONT', 15, 'Sound when a message arrives', front.parked, {
+      publicSummary: 'Play a sound for each new message.',
+      openToVoting: true,
+      reach: 2,
+      valueAreas: ['Employee Experience'],
+    }),
+    // A PM turned the flag off, so the app does not show it.
+    idea('FRONT', 16, 'Hold music in the app', front.parked, {
+      reason: 'This was a test.',
     }),
     // Not small changes, so the app never sees them.
     idea('FRONT', 13, 'Replace the whole system', front.newIdea, {

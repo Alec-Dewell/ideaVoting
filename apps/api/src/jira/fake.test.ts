@@ -10,7 +10,8 @@ describeJiraClient('The fake Jira', () => {
   return {
     client,
     projectKey: 'FRONT',
-    smallChangeIds: Array.from({ length: 12 }, (_, i) => String(1001 + i)),
+    // Not 1013 or 1014, which are not small changes.
+    smallChangeIds: [...Array(12).keys(), 14, 15].map((i) => String(1001 + i)),
     missingId: 'missing',
     countInsights: (commentId) =>
       Promise.resolve(

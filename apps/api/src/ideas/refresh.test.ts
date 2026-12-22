@@ -41,11 +41,11 @@ function editInJira(id: string, change: object) {
 describe('refresh', () => {
   it('copies each board, with Reach and value areas', async () => {
     expect(await refresher.refresh()).toBe(true);
-    // Not 1005 (flag off), 1011 (too old) or 1012 (parked).
+    // Not 1005 or 1016 (flag off) or 1011 (too old).
     expect(shown()).toEqual(
       expect.arrayContaining(['1001', '1002', '1003', '1004', '1006', '1007']),
     );
-    expect(shown()).toHaveLength(9);
+    expect(shown()).toHaveLength(11);
     expect(shown('operations')).toHaveLength(3);
     const first = listVisibleIdeas(db, 'front-office').find(
       (idea) => idea.jiraIssueId === '1001',
@@ -96,6 +96,19 @@ describe('refresh', () => {
     await refresher.refresh();
     expect(shown()).not.toContain('1001');
     expect(shown('operations')).toContain('1001');
+  });
+
+  it('brings a parked idea back with its votes when it is reopened', async () => {
+    await refresher.refresh();
+    const before = votesFor('1012');
+    expect(before).toBeGreaterThan(0);
+    editInJira('1012', { statusId: '12995' });
+    await refresher.refresh();
+    const idea = listVisibleIdeas(db, 'front-office').find(
+      ({ jiraIssueId }) => jiraIssueId === '1012',
+    );
+    expect(idea?.status).toBe('open-for-votes');
+    expect(votesFor('1012')).toBe(before);
   });
 
   it('hides an unknown status and logs a warning', async () => {

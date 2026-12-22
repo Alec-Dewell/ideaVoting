@@ -22,8 +22,7 @@ describe('visibleStatus', () => {
     [JIRA.releaseLearn, 'released'],
     [JIRA.achievedValue, 'released'],
     [JIRA.didNotAchieveValue, 'released'],
-    // Hidden until IV-31 records who suggested an idea.
-    [JIRA.parked, null],
+    [JIRA.parked, 'not-going-ahead'],
     ['99999', null],
   ])('turns Jira status %s into %s', (statusId, expected) => {
     expect(visibleStatus({ ...idea, statusId }, now)).toBe(expected);
@@ -31,6 +30,11 @@ describe('visibleStatus', () => {
 
   it('hides an idea at a voting stage until its flag is on', () => {
     expect(visibleStatus({ ...idea, openToVoting: false }, now)).toBeNull();
+  });
+
+  it('hides a parked idea when a PM turns its flag off', () => {
+    const parked = { ...idea, statusId: JIRA.parked, openToVoting: false };
+    expect(visibleStatus(parked, now)).toBeNull();
   });
 
   it('does not use the flag once an idea has moved on', () => {
