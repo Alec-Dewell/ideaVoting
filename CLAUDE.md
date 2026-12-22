@@ -50,7 +50,10 @@ Run `npm run check` and `npm run test:e2e` before opening a pull request.
 - Add each new route to `apps/api/src/openapi.ts`, using the same schema that checks it.
 - `apps/api/src/ideas/present.ts` lists every field about an idea that the page receives. Add a field there only when people should see it.
 - Only `apps/api/src/current-user.ts` decides who is asking. Routes use `currentUser(res)`, and every route in `routes.ts` needs a known user.
-- The vote circle is the one bold thing on a page. Keep new screens quiet around it, use the colours at the top of `index.css`, and do not add points, badges or leaderboards. The reasons are in IV-36.
+- Voting is the bold part of the design: the card on For you, and the vote circle with a dot for each voter. Keep everything else quiet and use the colours at the top of `index.css`. Do not add points, badges or leaderboards. The reasons are in IV-36 and IV-37.
+- Always show an idea's status in words, not by colour alone. A card leaves to the left only when it is skipped.
+- `apps/web/src/BoardPages.tsx` loads a board's ideas once and shares them with its pages. An open idea, the filters and the search are kept in the page address, so links and the back button work.
+- Staff see plain names for value areas, from `apps/web/src/areas.ts`. The data keeps the official names.
 - The API listens on 127.0.0.1 only. Do not change this.
 - TypeScript stays on version 6.0 until `typescript-eslint` supports version 7.
 

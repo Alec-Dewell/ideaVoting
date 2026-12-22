@@ -5,8 +5,12 @@
   --deep-teal: #224054;
   --teal: #028f9d;
   --blue: #65b0b7;
+  --light-blue: #abdade;
+  --green: #9eb5a7;
   --grey: #cad2d4;
   --pale: #e3e7e9;
+  --mist: #f1f4f4;
+  --sky: #dcedef;
   --white: #ffffff;
 
   color-scheme: light;
@@ -29,49 +33,52 @@ body {
   overflow-wrap: break-word;
 }
 
-.width {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem;
-}
-
 h1,
 h2,
 h3,
-p {
+p,
+ul,
+ol,
+dl,
+dd {
   margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 h1,
 h2,
 h3 {
   font-weight: 400;
-  line-height: 1.15;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.25rem;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 
 h2 {
-  font-size: clamp(2.25rem, 6vw, 3.5rem);
-  letter-spacing: -0.02em;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 
 h3 {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 :focus-visible {
@@ -79,30 +86,40 @@ a:hover {
   outline-offset: 3px;
 }
 
-header :focus-visible,
-.hero :focus-visible {
-  outline-color: var(--blue);
-}
-
-label {
-  min-width: 0;
-  max-width: 100%;
+/* These take the focus so a screen reader reads them. They are not controls. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 select,
+input,
 button {
   max-width: 100%;
   min-height: 2.75rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.4rem 0.8rem;
   border: 1px solid var(--deep-teal);
   border-radius: 10px;
-  color: var(--navy);
+  color: inherit;
   background: var(--white);
   font: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lead {
+  max-width: 38rem;
+  font-size: 1.1875rem;
 }
 
 .quiet {
@@ -119,237 +136,532 @@ button {
   white-space: nowrap;
 }
 
-/* Header */
+/* The menu. Below 52rem wide, the page links move to the bottom. */
 
-header,
-.hero {
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--white);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.brand {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.brand a,
+.menu a,
+.areas a,
+.tabs a {
+  text-decoration: none;
+}
+
+.user-switcher,
+.board {
+  display: grid;
+  /* Lets a long name shrink, so it never makes the page wider. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.menu a {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.menu > li > a[aria-current] {
   color: var(--white);
   background: var(--navy);
 }
 
-header .width {
+.menu svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+main {
+  min-width: 0;
+  max-width: 76rem;
+  padding: 0.5rem 1rem 3rem;
+}
+
+main > h1 {
+  margin-bottom: 0.5rem;
+}
+
+main section {
+  padding-top: 3.5rem;
+}
+
+@media (max-width: 52rem) {
+  .shell {
+    padding-bottom: 4.5rem;
+  }
+
+  .user-switcher span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .user-switcher {
+    max-width: 55%;
+  }
+
+  .board {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    order: 3;
+    width: 100%;
+  }
+
+  .menu {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-around;
+    padding: 0.4rem;
+    border-top: 1px solid var(--grey);
+    background: var(--white);
+  }
+
+  .menu > li > a {
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8125rem;
+  }
+
+  .menu .areas {
+    display: none;
+  }
+
+  .phone-only .areas {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    margin: 0 -1rem 1rem;
+    padding: 0.25rem 1rem;
+  }
+
+  .areas li {
+    flex: none;
+  }
+
+  .areas a {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    background: var(--mist);
+  }
+}
+
+@media (min-width: 52.01rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    flex-flow: column;
+    gap: 1.75rem;
+    align-items: stretch;
+    justify-content: start;
+    overflow-y: auto;
+    height: 100vh;
+    padding: 1.75rem 1rem 1.25rem;
+    border-right: 1px solid var(--pale);
+  }
+
+  .brand,
+  .board,
+  .user-switcher {
+    padding: 0 0.85rem;
+  }
+
+  .user-switcher {
+    margin-top: auto;
+  }
+
+  .menu a {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .menu a:not([aria-current='page']):hover {
+    background: var(--mist);
+  }
+
+  .menu .areas {
+    margin: 0.15rem 0 0.5rem 1.45rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--grey);
+  }
+
+  .menu .areas a {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  main {
+    padding: 1.75rem 2.5rem 4rem;
+  }
+
+  .phone-only {
+    display: none;
+  }
+}
+
+.areas a[aria-current='true'],
+.menu .areas a[aria-current='true'] {
+  background: var(--sky);
+}
+
+/* For you: one idea at a time. The next one is underneath. */
+
+.deck {
+  position: relative;
+  margin: 1rem 0;
+  padding-bottom: 1.5rem;
+}
+
+.deck-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 2rem;
+  min-height: 28rem;
+  padding: 2.5rem;
+  border-radius: 16px;
+  background: var(--blue);
+}
+
+.deck-card.pale {
+  background: var(--light-blue);
+}
+
+.deck-card.under {
+  --rise: var(--progress, 0);
+
+  position: absolute;
+  inset: 0 0 1.5rem;
+  z-index: 0;
+  overflow: hidden;
+  min-height: 0;
+  transform: translateY(calc(1.25rem * (1 - var(--rise))))
+    scale(calc(0.95 + 0.05 * var(--rise)));
+}
+
+.deck.leaving .under {
+  transition: transform 280ms;
+}
+
+.deck-card.voted {
+  color: var(--white);
+  background: var(--navy);
+}
+
+.deck-card.voted :focus-visible {
+  outline-color: var(--blue);
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
+.ask h2 {
+  margin-top: auto;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ask .lead {
+  margin-top: 1.25rem;
+}
+
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   align-items: center;
-  justify-content: space-between;
-  padding-block: 0.75rem;
+  margin-top: 1.5rem;
 }
 
-header h1 a {
-  text-decoration: none;
+.voted .actions button:first-child {
+  padding: 0.6rem 1.5rem;
+  border: 0;
+  color: var(--navy);
 }
 
-.user-switcher {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  font-size: 0.9375rem;
-}
-
-.user-switcher span {
-  flex: none;
-}
-
-.user-switcher select {
-  min-width: 0;
-  border-color: transparent;
+.want {
+  place-self: center;
+  width: 15rem;
+  height: 15rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 50%;
   color: var(--white);
-  background: var(--deep-teal);
+  background: var(--navy);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  transition: scale 200ms;
 }
 
-/* The top of the list: the board, and proof that votes lead to change */
-
-.hero .width {
-  display: grid;
-  gap: 2rem 3rem;
-  align-items: end;
-  padding-block: 2.5rem 3rem;
+.want:hover {
+  scale: 1.05;
 }
 
-.hero .width > div {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
+.want:active {
+  scale: 0.93;
 }
 
-.latest {
-  display: grid;
-  gap: 0.25rem;
-  padding-left: 1.25rem;
-  border-left: 3px solid var(--blue);
+.swipeable {
+  cursor: grab;
+  transition: transform 300ms cubic-bezier(0.2, 1.3, 0.4, 1);
+  user-select: none;
+  /* Lets a finger still scroll the page up and down. */
+  touch-action: pan-y;
 }
 
-.latest a {
-  font-size: 1.5rem;
-  line-height: 1.25;
+.held {
+  cursor: grabbing;
+  transition: none;
 }
 
-@media (min-width: 48rem) {
-  .hero .width {
-    grid-template-columns: 1fr 18rem;
-  }
+/* The same time is in ForYouPage.tsx. */
+.leaving-left,
+.leaving-right {
+  opacity: 0;
+  transition:
+    transform 280ms ease-in,
+    opacity 280ms;
 }
 
-@media (max-width: 30rem) {
-  .hero .width {
-    gap: 1.25rem;
-    padding-block: 0.75rem 1.5rem;
-  }
-
-  .hero .width > div {
-    gap: 0.625rem;
-  }
+.leaving-left {
+  transform: translateX(-70%) rotate(-8deg);
 }
 
-/* Tabs and sorting */
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2rem;
-  align-items: center;
-  justify-content: space-between;
+.leaving-right {
+  transform: translateX(70%) rotate(8deg);
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
+.hint {
+  position: absolute;
+  /* Over the edge of the card, so it does not cover any words. */
+  top: -1.4rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 99px;
+  font-size: 1.25rem;
 }
 
-.tabs a {
-  padding: 0.625rem 0;
-  border-bottom: 3px solid transparent;
-  text-decoration: none;
+.hint.right {
+  left: 1.5rem;
+  color: var(--white);
+  background: var(--navy);
 }
 
-.tabs a:hover {
-  border-color: var(--grey);
+.hint.left {
+  right: 1.5rem;
+  background: var(--white);
 }
 
-.tabs a[aria-current] {
-  border-color: var(--teal);
-  font-weight: 700;
-}
-
-.tabs span {
-  color: var(--deep-teal);
-  font-weight: 400;
-}
-
-@media (max-width: 30rem) {
-  .tabs {
-    gap: 0 1rem;
-    font-size: 0.9375rem;
-  }
-}
-
-/* The list */
-
-.ideas {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ideas li {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  gap: 1.5rem;
-  align-items: start;
-  padding: 1.75rem 0;
-  border-bottom: 1px solid var(--grey);
-}
-
-.ideas li > div:last-child {
-  display: grid;
-  gap: 0.375rem;
-  min-width: 0;
-  padding-top: 0.375rem;
-}
-
-.ideas h3 a {
-  text-decoration: none;
-}
-
-.ideas h3 a:hover {
-  text-decoration: underline;
-}
-
-.summary {
-  max-width: 38rem;
-}
-
-.empty {
-  padding: 3rem 0;
-}
-
-@media (max-width: 30rem) {
-  .ideas li {
-    grid-template-columns: 4.5rem 1fr;
+@media (max-width: 52rem) {
+  .deck-card {
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
+    min-height: 0;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  .ask h2 {
+    margin-top: 0.5rem;
+    font-size: 2.25rem;
+  }
+
+  .ask .lead {
+    margin-top: 0.6rem;
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    margin-top: 0.5rem;
+  }
+
+  .want {
+    width: 8.5rem;
+    height: 8.5rem;
+    font-size: 1.1875rem;
   }
 }
 
-/* The vote circle: the one bold thing on the page */
+/* The crowd: one dot for each person who voted */
 
-.vote {
+.crowd {
+  --size: 10.5rem;
+
   position: relative;
   display: grid;
-  gap: 0.5rem;
-  justify-items: center;
-  text-align: center;
+  flex: none;
+  place-items: center;
+  place-self: center;
+  width: var(--size);
+  height: var(--size);
+}
+
+.crowd svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: var(--dots, var(--navy));
+  pointer-events: none;
+}
+
+.crowd circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.crowd .me {
+  fill: var(--teal);
+  stroke: var(--white);
+  stroke-width: 1.5;
+}
+
+.voted .crowd {
+  --size: min(18rem, 70vw);
+  --dots: var(--blue);
+}
+
+.voted .count {
+  font-size: 4.5rem;
+  font-weight: 300;
+}
+
+@media (max-width: 52rem) {
+  /* Puts the crowd first, or it would be off the bottom of the screen. */
+  .voted .crowd {
+    --size: 11rem;
+
+    order: -1;
+  }
+
+  .voted .count {
+    font-size: 3rem;
+  }
+}
+
+.joining circle {
+  animation: pop 500ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation-delay: calc(var(--n) * 22ms);
+}
+
+.joining .me {
+  animation: land 700ms cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  animation-delay: 550ms;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(-180px, -120px) scale(3);
+  }
+}
+
+.count {
+  font-size: 1.6rem;
+  line-height: 1.1;
 }
 
 .circle {
-  --size: 5.5rem;
-
   position: relative;
+  z-index: 1;
   isolation: isolate;
   display: grid;
-  align-content: center;
+  place-content: center;
   justify-items: center;
   overflow: hidden;
-  width: var(--size);
-  height: var(--size);
+  width: 5rem;
+  height: 5rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  /* An inner ring, not a border, so the fill covers it completely. */
   box-shadow: inset 0 0 0 3px var(--teal);
-  font-size: 0.9375rem;
-  line-height: 1.2;
+  color: var(--navy);
+  font-size: 0.875rem;
+  line-height: 1.1;
   transition:
     color 250ms,
     scale 150ms;
 }
 
 /* The fill, which rises from the bottom when you vote. */
-.circle::before {
+button.circle::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  visibility: hidden;
   background: var(--navy);
   translate: 0 100%;
-  transition: translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    translate 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 450ms;
 }
 
 .circle[aria-pressed='true'] {
+  box-shadow: none;
   color: var(--white);
 }
 
 .circle[aria-pressed='true']::before {
+  visibility: visible;
   translate: 0 0;
 }
 
 button.circle:hover {
-  scale: 1.05;
+  scale: 1.06;
 }
 
 button.circle:active {
-  scale: 0.95;
+  scale: 0.94;
 }
 
 .circle[aria-disabled='true'] {
@@ -358,181 +670,282 @@ button.circle:active {
 
 .circle.closed {
   box-shadow: none;
-  background: var(--pale);
+  color: inherit;
 }
 
-.count {
-  font-size: 1.875rem;
-  line-height: 1;
-}
+/* Cards */
 
-.count-changed {
-  animation: count-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes count-in {
-  from {
-    opacity: 0;
-    translate: 0 0.75rem;
-  }
-}
-
-/* Sits in the gap below the circle, so the list does not move. */
-.vote-note {
-  position: absolute;
-  top: 100%;
-  padding-top: 0.25rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.vote-problem {
-  font-size: 0.875rem;
-  line-height: 1.3;
-}
-
-@media (max-width: 30rem) {
-  .ideas .circle {
-    --size: 4.5rem;
-  }
-}
-
-/* The idea page */
-
-.idea {
+.cards {
   display: grid;
-  gap: 2rem 4rem;
-  padding: 1.5rem 0 3rem;
-}
-
-.idea .circle {
-  --size: 10rem;
-
-  font-size: 1.25rem;
-}
-
-.idea .count {
-  font-size: 4rem;
-  font-weight: 300;
-}
-
-.idea .vote {
-  justify-self: start;
-  align-self: start;
-}
-
-.lead {
-  max-width: 36rem;
-  margin-top: 1rem;
-  font-size: 1.375rem;
-  line-height: 1.4;
-}
-
-.details {
-  display: grid;
-  gap: 2.5rem;
-}
-
-@media (min-width: 48rem) {
-  .idea {
-    grid-template-columns: 1fr 12rem;
-  }
-
-  .idea .vote {
-    justify-self: center;
-    width: 12rem;
-  }
-
-  .details {
-    grid-column: 1;
-  }
-}
-
-.details dl {
-  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
   gap: 1rem;
-  margin: 0;
+  margin-top: 1rem;
 }
 
-.details dt {
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 15.5rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--sky);
+}
+
+.card.in-progress {
+  background: var(--green);
+}
+
+.card.released {
+  --dots: var(--blue);
+
+  color: var(--white);
+  background: var(--navy);
+}
+
+.card.not-going-ahead {
+  --dots: var(--grey);
+
+  border: 1px solid var(--grey);
+  background: var(--white);
+}
+
+.card-top,
+.card-foot {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+}
+
+.card-top b {
+  flex: none;
+}
+
+.card h3 {
+  font-size: 1.625rem;
+  line-height: 1.12;
+}
+
+.card h3 a {
+  text-decoration: none;
+}
+
+.card h3 a:hover {
+  text-decoration: underline;
+}
+
+/* Makes the whole card open the idea. The vote button sits above this. */
+.card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+.card h3 a:focus-visible {
+  outline: none;
+}
+
+.card:has(h3 a:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.reason {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--grey);
+}
+
+.card-foot {
+  align-items: end;
+  margin-top: auto;
+}
+
+.card .crowd {
+  margin: -1.6rem;
+}
+
+@media (min-width: 64rem) {
+  /* The first idea open for votes is the largest. */
+  .lead-first .open-for-votes:first-child:not(:last-child) {
+    grid-column: 1 / -1;
+    min-height: 13rem;
+    padding-right: 14rem;
+  }
+
+  .lead-first .open-for-votes:first-child:not(:last-child) h3 {
+    font-size: 2.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .lead-first .open-for-votes:first-child:not(:last-child) .vote {
+    position: absolute;
+    top: 50%;
+    right: 2rem;
+    translate: 0 -50%;
+  }
+}
+
+.vote [role='alert'] {
+  max-width: 11rem;
+  font-size: 0.875rem;
+}
+
+/* All ideas: status, search and sort */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.25rem 0 1rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.3rem;
+  border-radius: 10px;
+  background: var(--mist);
+}
+
+.tabs a {
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+}
+
+.tabs a[aria-current='true'] {
+  color: var(--white);
+  background: var(--navy);
+}
+
+.toolbar input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 52rem) {
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tabs a {
+    padding-inline: 0.6rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* One idea, open beside the page */
+
+dialog {
+  width: min(36rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+dialog[open] {
+  animation: slide-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+dialog::backdrop {
+  background: rgb(0 43 55 / 60%);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* The page behind stays where it was. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.panel {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+  min-height: 100%;
+  padding: 1.75rem;
+}
+
+.panel section {
+  padding: 0;
+}
+
+.panel-top {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel h2 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  letter-spacing: -0.03em;
+}
+
+.panel .lead {
+  margin-top: 0.75rem;
+}
+
+.panel-vote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.panel-vote > div:last-child {
+  flex: 1 1 12rem;
+}
+
+.panel dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.panel dt {
   color: var(--deep-teal);
   font-size: 0.9375rem;
 }
 
-.details dd {
-  margin: 0;
-  font-size: 1.125rem;
+.stopped,
+.panel .stopped {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: var(--mist);
 }
-
-.details h3 {
-  margin-bottom: 0.5rem;
-}
-
-.details section ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* How far the idea has got */
 
 .journey {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  line-height: 1.3;
+  gap: 0.4rem;
 }
 
 .journey li {
-  position: relative;
-  padding: 1.75rem 0.5rem 0 0;
-  color: var(--deep-teal);
+  padding-top: 0.5rem;
+  border-top: 6px solid var(--pale);
+  font-size: 0.9375rem;
 }
 
-.journey li::before,
-.journey li::after {
-  content: '';
-  position: absolute;
-  background: var(--grey);
-}
-
-/* The line up to the next step */
-.journey li::after {
-  top: 0.5rem;
-  left: 0;
-  width: 100%;
-  height: 3px;
-}
-
-.journey li:last-child::after {
-  display: none;
-}
-
-/* The point for this step */
-.journey li::before {
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: 1.1875rem;
-  height: 1.1875rem;
-  border: 3px solid var(--grey);
-  border-radius: 50%;
-  background: var(--white);
-}
-
-.journey .reached::before {
+.journey .reached {
   border-color: var(--teal);
-  background: var(--teal);
-}
-
-.journey .reached:has(+ .reached)::after {
-  background: var(--teal);
 }
 
 .journey [aria-current] {
-  color: var(--navy);
   font-weight: 700;
 }
 
@@ -542,10 +955,69 @@ button.circle:active {
   font-weight: 400;
 }
 
+/* Your activity */
+
+.rows {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--grey);
+}
+
+.rows li {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--grey);
+}
+
+.rows a {
+  font-size: 1.1875rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 2.25rem);
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+}
+
+.steps i {
+  height: 0.35rem;
+  border-radius: 9px;
+  background: var(--pale);
+}
+
+.steps .reached {
+  background: var(--teal);
+}
+
+.tag {
+  flex: none;
+  padding: 0.2rem 0.8rem;
+  border-radius: 99px;
+  background: var(--pale);
+  font-size: 0.875rem;
+}
+
+.tag.open-for-votes {
+  background: var(--blue);
+}
+
+.tag.in-progress {
+  background: var(--green);
+}
+
+.tag.released {
+  color: var(--white);
+  background: var(--navy);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::backdrop {
     transition: none !important;
     animation: none !important;
   }

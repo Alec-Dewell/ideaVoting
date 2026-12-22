@@ -1,11 +1,16 @@
 import { useCallback, useState } from 'react';
-import { Link, Route, Routes, useNavigate } from 'react-router';
+import { Route, Routes, useNavigate } from 'react-router';
 import { ApiStatusError, getDemoUsers, getMe } from './api.ts';
+import { BoardPages } from './BoardPages.tsx';
+import { findFirstBoard } from './findFirstBoard.ts';
 import { LoadFailed } from './LoadFailed.tsx';
-import { IdeaListPage } from './pages/IdeaListPage.tsx';
-import { IdeaPage } from './pages/IdeaPage.tsx';
+import { PageHeading } from './PageHeading.tsx';
+import { ActivityPage } from './pages/ActivityPage.tsx';
+import { AllIdeasPage } from './pages/AllIdeasPage.tsx';
+import { ForYouPage } from './pages/ForYouPage.tsx';
+import { OpenIdea } from './pages/OpenIdea.tsx';
+import { Shell } from './Shell.tsx';
 import { useLoad } from './useLoad.ts';
-import { UserSwitcher } from './UserSwitcher.tsx';
 
 const FIRST_USER_ID = 'sam-staff';
 const STORAGE_KEY = 'demo-user';
@@ -45,53 +50,35 @@ export function App() {
     tryAgain();
   }
 
+  if (loaded.state === 'loading') {
+    return <p role="status">Loading…</p>;
+  }
+  if (loaded.state === 'failed') {
+    return <LoadFailed error={loaded.error} onTryAgain={retry} />;
+  }
+  const shell = {
+    user: loaded.data.me,
+    users: loaded.data.users,
+    onSwitch: switchTo,
+  };
   return (
-    <>
-      <header>
-        <div className="width">
-          <h1>
-            <Link to="/">Idea Voting</Link>
-          </h1>
-          {loaded.state === 'ready' && (
-            <UserSwitcher
-              users={loaded.data.users}
-              current={loaded.data.me}
-              onSwitch={switchTo}
-            />
-          )}
-        </div>
-      </header>
-      {loaded.state === 'loading' && (
-        <main className="width">
-          <p role="status">Loading…</p>
-        </main>
-      )}
-      {loaded.state === 'failed' && (
-        <main className="width">
-          <LoadFailed error={loaded.error} onTryAgain={retry} />
-        </main>
-      )}
-      {loaded.state === 'ready' && (
-        <Routes>
-          <Route path="/" element={<IdeaListPage user={loaded.data.me} />} />
-          <Route
-            path="/boards/:boardId"
-            element={<IdeaListPage user={loaded.data.me} />}
-          />
-          <Route
-            path="/ideas/:ideaId"
-            element={<IdeaPage user={loaded.data.me} />}
-          />
-          <Route
-            path="*"
-            element={
-              <main className="width">
-                <p>This page does not exist.</p>
-              </main>
-            }
-          />
-        </Routes>
-      )}
-    </>
+    // A new key forgets what the last person skipped.
+    <Routes key={userId}>
+      <Route element={<BoardPages {...shell} />}>
+        <Route path="/" element={<ForYouPage />} />
+        <Route path="/boards/:boardId" element={<ForYouPage />} />
+        <Route path="/boards/:boardId/ideas" element={<AllIdeasPage />} />
+        <Route path="/boards/:boardId/activity" element={<ActivityPage />} />
+      </Route>
+      <Route path="/ideas/:ideaId" element={<OpenIdea {...shell} />} />
+      <Route
+        path="*"
+        element={
+          <Shell {...shell} boardId={findFirstBoard(shell.user)?.id}>
+            <PageHeading>This page does not exist</PageHeading>
+          </Shell>
+        }
+      />
+    </Routes>
   );
 }
