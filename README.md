@@ -41,6 +41,12 @@ To see what happens when the API is down, run only the page with `npm run dev -w
 
 The same checks run on every pull request.
 
+## The database
+
+The app keeps its data in one file, `apps/api/data/idea-voting.db`. It is created with made-up people and votes the first time you run the app, and it is never added to Git.
+
+To delete it and start again, stop the app and run `npm run db:reset`.
+
 ## If something goes wrong
 
 - **"Unsupported engine":** you have a different version of Node. Install version 26.
@@ -50,7 +56,8 @@ The same checks run on every pull request.
 
 There are no secrets, and the app runs without any settings.
 
-| Setting     | Default | What it does                                                                       |
-| ----------- | ------- | ---------------------------------------------------------------------------------- |
-| `JIRA_MODE` | `fake`  | Which Jira to use. Only the fake one exists, so the API refuses to start on `real` |
-| `PORT`      | `3001`  | The API's port. Leave it alone, because the page expects the API there             |
+| Setting         | Default                        | What it does                                                                       |
+| --------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
+| `JIRA_MODE`     | `fake`                         | Which Jira to use. Only the fake one exists, so the API refuses to start on `real` |
+| `DATABASE_FILE` | `apps/api/data/idea-voting.db` | Where the database is kept                                                         |
+| `PORT`          | `3001`                         | The API's port. Leave it alone, because the page expects the API there             |

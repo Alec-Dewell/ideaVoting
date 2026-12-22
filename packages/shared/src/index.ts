@@ -24,3 +24,7 @@ export const VALUE_AREAS = [
 ] as const;
 export const valueAreaSchema = z.enum(VALUE_AREAS);
 export type ValueArea = z.infer<typeof valueAreaSchema>;
+
+export const ROLES = ['staff', 'pm', 'admin'] as const;
+export const roleSchema = z.enum(ROLES);
+export type Role = z.infer<typeof roleSchema>;

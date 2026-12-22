@@ -3,7 +3,9 @@ import { loadConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('uses safe defaults when nothing is set', () => {
-    expect(loadConfig({})).toEqual({ port: 3001, jiraMode: 'fake' });
+    const { databaseFile, ...rest } = loadConfig({});
+    expect(rest).toEqual({ port: 3001, jiraMode: 'fake' });
+    expect(databaseFile).toContain('idea-voting.db');
   });
 
   it.each([{ PORT: 'abc' }, { JIRA_MODE: 'live' }])('refuses %o', (env) => {

@@ -11,14 +11,15 @@ This repository is public. Keep the detailed plan and anything about the organis
 ## Architecture
 
 ```text
-Browser (React)  ->  API (Express)  ->  Database (IV-17)
+Browser (React)  ->  API (Express)  ->  Database (SQLite)
                           |
                           ->  Jira interface  ->  fake Jira, later the real one
 ```
 
 - The web page holds no security rules, because anyone can change what runs in their own browser. The API makes every decision.
 - The app talks to Jira only through the interface in `apps/api/src/jira/client.ts`. `JIRA_MODE` picks the version, and only the fake exists. Any version must pass the tests in `contract.ts`.
-- The database does not exist yet. IV-17 adds it.
+- All database code is in `apps/api/src/db`. Keep it there, because it must be rewritten for Azure SQL if the app goes live.
+- The ideas table is only a copy of Jira. Votes and comments are not linked to it, so it can be rebuilt without losing them. Votes live only in this database.
 - The approved build plan and data model are in the description of IV-14.
 
 ## Folders
@@ -36,6 +37,8 @@ e2e               browser tests
 - `npm run check`: formatting, linting, types and tests
 - `npm run test:e2e`: browser tests
 - `npm run format`: fix formatting
+- `npm run db:reset`: delete the local database and create it again with made-up data
+- `npm run db:generate`: write a migration after changing `schema.ts`. Never edit a migration that has been merged
 
 Run `npm run check` and `npm run test:e2e` before opening a pull request.
 
