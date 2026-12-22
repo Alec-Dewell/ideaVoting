@@ -3,6 +3,7 @@ import type { Database } from '../db/database.ts';
 import {
   countVisibleComments,
   countVotes,
+  findValueAreas,
   type VisibleIdea,
 } from '../db/ideas.ts';
 import { findVotedIdeas } from '../db/votes.ts';
@@ -22,6 +23,7 @@ export function presentIdeas(
   const ids = ideas.map((idea) => idea.jiraIssueId);
   const voteCounts = countVotes(db, ids);
   const voted = findVotedIdeas(db, userId, ids);
+  const valueAreas = findValueAreas(db, ids);
   const commentCounts = countVisibleComments(db, ids);
   return ideas.map((idea) => ({
     id: idea.jiraIssueId,
@@ -30,6 +32,9 @@ export function presentIdeas(
     publicSummary: idea.publicSummary,
     status: idea.status,
     createdAt: idea.createdAt.toISOString(),
+    releasedAt: idea.releasedAt?.toISOString() ?? null,
+    reach: idea.reach,
+    valueAreas: valueAreas.get(idea.jiraIssueId) ?? [],
     hasVoted: voted.has(idea.jiraIssueId),
     voteCount: voteCounts.get(idea.jiraIssueId) ?? 0,
     commentCount: commentCounts.get(idea.jiraIssueId) ?? 0,

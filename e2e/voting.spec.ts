@@ -15,7 +15,7 @@ test('a vote is counted once, even from two open tabs', async ({
 
   // The vote is saved, so it is still there after a reload.
   await page.reload();
-  await page.getByRole('button', { name: /^Remove vote:/ }).click();
+  await page.getByRole('button', { name: /^Vote:/, pressed: true }).click();
   await expect(page.getByText('0 votes', { exact: true })).toBeVisible();
 });
 
@@ -24,7 +24,7 @@ test('only a PM or an admin sees who voted', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Vote:/ })).toBeVisible();
   await expect(page.getByText('Who voted')).toHaveCount(0);
 
-  await page.getByLabel('Switch user').selectOption('pat-pm');
+  await page.getByLabel('Viewing as').selectOption('pat-pm');
   await page
     .getByRole('link', { name: 'Warn me about duplicate records' })
     .click();

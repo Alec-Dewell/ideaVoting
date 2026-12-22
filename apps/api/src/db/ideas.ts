@@ -1,4 +1,4 @@
-import type { IdeaStatus } from '@idea-voting/shared';
+import type { IdeaStatus, ValueArea } from '@idea-voting/shared';
 import { and, count, desc, eq, inArray, or } from 'drizzle-orm';
 import { visibleStatus } from '../ideas/status.ts';
 import type { JiraIdea } from '../jira/client.ts';
@@ -106,4 +106,19 @@ export function countVisibleComments(db: Database, ids: string[]) {
     .groupBy(comments.jiraIssueId)
     .all();
   return new Map(rows.map((row) => [row.id, row.total]));
+}
+
+/** Value areas by idea ID. An idea with none is left out. */
+export function findValueAreas(db: Database, ids: string[]) {
+  const rows = db
+    .select()
+    .from(ideaValueAreas)
+    .where(inArray(ideaValueAreas.jiraIssueId, ids))
+    .orderBy(ideaValueAreas.valueArea)
+    .all();
+  const areas = new Map<string, ValueArea[]>();
+  for (const { jiraIssueId, valueArea } of rows) {
+    areas.set(jiraIssueId, [...(areas.get(jiraIssueId) ?? []), valueArea]);
+  }
+  return areas;
 }

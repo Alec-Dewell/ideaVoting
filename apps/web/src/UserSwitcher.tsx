@@ -12,26 +12,21 @@ interface Props {
   onSwitch: (userId: string) => void;
 }
 
-/** Stands in for signing in. IV-3 replaces it. */
+/** Shows who you are and lets you change it. IV-3 replaces it with sign-in. */
 export function UserSwitcher({ users, current, onSwitch }: Props) {
   return (
-    <div className="user-switcher">
-      <p data-testid="current-user">
-        {current.displayName} ({ROLE_NAMES[current.role]})
-      </p>
-      <label>
-        Switch user{' '}
-        <select
-          value={current.id}
-          onChange={(event) => onSwitch(event.target.value)}
-        >
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.displayName} ({ROLE_NAMES[user.role]})
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
+    <label className="user-switcher">
+      <span>Viewing as</span>
+      <select
+        value={current.id}
+        onChange={(event) => onSwitch(event.target.value)}
+      >
+        {users.map((user) => (
+          <option key={user.id} value={user.id}>
+            {user.displayName} ({ROLE_NAMES[user.role]})
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

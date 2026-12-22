@@ -157,6 +157,9 @@ describe('ideas', () => {
     expect(ideaSchema.strict().parse(response.body)).toMatchObject({
       title: 'Remember my last search',
       status: 'open-for-votes',
+      reach: 4,
+      valueAreas: ['Employee Experience', 'Productivity Gain'],
+      releasedAt: null,
     });
   });
 

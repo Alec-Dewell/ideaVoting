@@ -50,6 +50,7 @@ Run `npm run check` and `npm run test:e2e` before opening a pull request.
 - Add each new route to `apps/api/src/openapi.ts`, using the same schema that checks it.
 - `apps/api/src/ideas/present.ts` lists every field about an idea that the page receives. Add a field there only when people should see it.
 - Only `apps/api/src/current-user.ts` decides who is asking. Routes use `currentUser(res)`, and every route in `routes.ts` needs a known user.
+- The vote circle is the one bold thing on a page. Keep new screens quiet around it, use the colours at the top of `index.css`, and do not add points, badges or leaderboards. The reasons are in IV-36.
 - The API listens on 127.0.0.1 only. Do not change this.
 - TypeScript stays on version 6.0 until `typescript-eslint` supports version 7.
 
@@ -86,10 +87,10 @@ Scoping is about whether a ticket is clear. Labels are about who does the work. 
 
 1. Pick up a ticket only if it is in To Do, is labelled `claude-code` and every ticket blocking it is in Done. Ignore five old links: IV-10 blocks IV-12, IV-10 blocks IV-14, IV-15 blocks IV-16, IV-2 blocks IV-18, and IV-3 blocks IV-4.
 2. Check the column by its name. Jira counts Scoping as "in progress" in its status category.
-3. Work on one ticket at a time. Move it to In Progress and add a short plan as a comment on that ticket.
-4. Put the ticket key in the branch name and pull request title. Use Conventional Commits.
-5. When the work is ready, open a pull request. Explain what changed and why in plain English, how to try it, and the test results. Then comment on the ticket being worked on with the link, and add `in-review` to it. For work without code, put the result in a comment on that ticket and add `in-review`.
-6. Never approve or merge your own pull request. Move a ticket to Done only after a person has approved it and merged any code.
+3. Work on one round at a time. A round is one or more tickets that add up to something a person can try in the app. Agree which tickets are in it before building. Move them to In Progress and add a short plan as a comment on each.
+4. Use one branch and one pull request for a round, with a separate commit for each ticket. Put the ticket keys in the pull request title and the ticket key in each commit. Use Conventional Commits. Do not start the next round until this one is merged. Give anything risky, such as sign-in or the real Jira connection, its own round.
+5. When a round is ready, open the pull request. Explain what changed and why in plain English, and give the test results. Include a "Test it yourself" list: numbered steps to follow in the app, each with what should happen. Then comment on each ticket with the link and add `in-review` to it. For work without code, put the result in a comment on that ticket and add `in-review`.
+6. A person tests the round and says whether it passes. If it fails, fix it in the same pull request. Never pass or merge your own work. Move the tickets to Done only after a person has passed the round and merged any code.
 7. Do not widen a ticket. Raise a new one.
 8. For `needs-human` tickets, draft material if asked. Do not move them.
 9. Do not edit IV-1. Do not read from or write to live JPD boards.
