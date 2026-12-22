@@ -8,6 +8,7 @@ import {
   demoUsersSchema,
   errorSchema,
   healthSchema,
+  refreshResultSchema,
 } from '@idea-voting/shared';
 import type { z } from 'zod';
 
@@ -59,6 +60,19 @@ registry.registerPath({
   responses: {
     200: json('The made-up people', demoUsersSchema),
     401: notSignedIn,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/refresh',
+  summary: 'Copy the latest ideas from Jira now (PMs and admins)',
+  security: signedIn,
+  responses: {
+    200: json('Every board was refreshed', refreshResultSchema),
+    401: notSignedIn,
+    403: json('Not a PM or an admin', errorSchema),
+    503: json('At least one board kept its last good copy', errorSchema),
   },
 });
 

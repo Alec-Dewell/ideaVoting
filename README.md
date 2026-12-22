@@ -56,10 +56,11 @@ To delete it and start again, stop the app and run `npm run db:reset`.
 
 There are no secrets. The settings for running the app on your own computer are in `apps/api/local.env`, and the rest have defaults.
 
-| Setting         | Default                        | What it does                                                                             |
-| --------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
-| `JIRA_MODE`     | `fake`                         | Which Jira to use. Only the fake one exists, so the API refuses to start on `real`       |
-| `NODE_ENV`      | `production`                   | Where the app is running. `local.env` sets it to `development`                           |
-| `USER_SWITCHER` | `off`                          | Lets you choose a made-up person. The API refuses to start if this is `on` in production |
-| `DATABASE_FILE` | `apps/api/data/idea-voting.db` | Where the database is kept                                                               |
-| `PORT`          | `3001`                         | The API's port. Leave it alone, because the page expects the API there                   |
+| Setting           | Default                        | What it does                                                                             |
+| ----------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `JIRA_MODE`       | `fake`                         | Which Jira to use. Only the fake one exists, so the API refuses to start on `real`       |
+| `NODE_ENV`        | `production`                   | Where the app is running. `local.env` sets it to `development`                           |
+| `USER_SWITCHER`   | `off`                          | Lets you choose a made-up person. The API refuses to start if this is `on` in production |
+| `REFRESH_MINUTES` | `5`                            | How often the app copies ideas from Jira                                                 |
+| `DATABASE_FILE`   | `apps/api/data/idea-voting.db` | Where the database is kept                                                               |
+| `PORT`            | `3001`                         | The API's port. Leave it alone, because the page expects the API there                   |

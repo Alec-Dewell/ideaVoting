@@ -2,6 +2,7 @@ import {
   DEMO_USER_HEADER,
   type ApiError,
   type CurrentUser,
+  type Role,
 } from '@idea-voting/shared';
 import type { Request, RequestHandler, Response } from 'express';
 import type { Database } from './db/database.ts';
@@ -33,6 +34,18 @@ export function requireUser(
       return;
     }
     res.locals['user'] = user;
+    next();
+  };
+}
+
+/** Stops anyone whose role is not on the list. Use after `requireUser`. */
+export function requireRole(...roles: Role[]): RequestHandler {
+  return (_req, res, next) => {
+    if (!roles.includes(currentUser(res).role)) {
+      const body: ApiError = { error: 'You are not allowed to do this.' };
+      res.status(403).json(body);
+      return;
+    }
     next();
   };
 }

@@ -50,3 +50,15 @@ export const currentUserSchema = z.object({
   boards: z.array(boardSchema),
 });
 export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+export const IDEA_STATUSES = [
+  'open-for-votes',
+  'in-progress',
+  'released',
+  'not-going-ahead',
+] as const;
+export const ideaStatusSchema = z.enum(IDEA_STATUSES);
+export type IdeaStatus = z.infer<typeof ideaStatusSchema>;
+
+export const refreshResultSchema = z.object({ refreshedAt: z.iso.datetime() });
+export type RefreshResult = z.infer<typeof refreshResultSchema>;

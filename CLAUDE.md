@@ -19,6 +19,7 @@ Browser (React)  ->  API (Express)  ->  Database (SQLite)
 - The web page holds no security rules, because anyone can change what runs in their own browser. The API makes every decision.
 - The app talks to Jira only through the interface in `apps/api/src/jira/client.ts`. `JIRA_MODE` picks the version, and only the fake exists. Any version must pass the tests in `contract.ts`.
 - All database code is in `apps/api/src/db`. Keep it there, because it must be rewritten for Azure SQL if the app goes live.
+- `apps/api/src/ideas` copies ideas from Jira and decides which ones people see. The status map for each board is in `board-statuses.ts`.
 - The ideas table is only a copy of Jira. Votes and comments are not linked to it, so it can be rebuilt without losing them. Votes live only in this database.
 - The approved build plan and data model are in the description of IV-14.
 

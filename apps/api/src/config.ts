@@ -14,6 +14,7 @@ const configSchema = z
     USER_SWITCHER: z.enum(['on', 'off']).default('off'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     JIRA_MODE: z.enum(['fake', 'real']).default('fake'),
+    REFRESH_MINUTES: z.coerce.number().min(1).max(1440).default(5),
     DATABASE_FILE: z.string().min(1).default(defaultDatabaseFile),
   })
   .refine(
@@ -35,6 +36,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     userSwitcher: result.data.USER_SWITCHER === 'on',
     port: result.data.PORT,
     jiraMode: result.data.JIRA_MODE,
+    refreshMinutes: result.data.REFRESH_MINUTES,
     databaseFile: result.data.DATABASE_FILE,
   };
 }
