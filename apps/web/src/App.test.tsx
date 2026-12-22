@@ -1,44 +1,27 @@
-import type { CurrentUser } from '@idea-voting/shared';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
+import { stubApi } from './fake-api.ts';
 
-const boards = [{ id: 'front-office', name: 'Front office' }];
-const people: Record<string, CurrentUser> = {
-  'sam-staff': {
-    id: 'sam-staff',
-    displayName: 'Sam Sample',
-    role: 'staff',
-    boards,
-  },
-  'pat-pm': {
-    id: 'pat-pm',
-    displayName: 'Pat Placeholder',
-    role: 'pm',
-    boards,
-  },
-};
-
-/** A small stand-in for the API that knows two people. */
-const fakeApi = vi.fn<typeof fetch>();
+let api: ReturnType<typeof stubApi>;
 beforeEach(() => {
   localStorage.clear();
-  fakeApi.mockReset().mockImplementation((path, init) => {
-    const user = people[new Headers(init?.headers).get('X-Demo-User') ?? ''];
-    if (!user) {
-      const body = { error: 'You are not signed in.' };
-      return Promise.resolve(Response.json(body, { status: 401 }));
-    }
-    return Promise.resolve(
-      Response.json(path === '/api/me' ? user : Object.values(people)),
-    );
-  });
-  vi.stubGlobal('fetch', fakeApi);
+  api = stubApi();
 });
 
-describe('App', () => {
+function open(address = '/', userId = 'sam-staff') {
+  localStorage.setItem('demo-user', userId);
+  render(
+    <MemoryRouter initialEntries={[address]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+describe('the user switcher', () => {
   it('shows who you are, and changes when you switch', async () => {
-    render(<App />);
+    open();
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     expect(await screen.findByTestId('current-user')).toHaveTextContent(
       'Sam Sample (Staff)',
@@ -46,20 +29,16 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Switch user'), {
       target: { value: 'pat-pm' },
     });
-    expect(await screen.findByTestId('current-user')).toHaveTextContent(
-      'Pat Placeholder (Product manager)',
-    );
-  });
-
-  it('remembers who you were', async () => {
-    localStorage.setItem('demo-user', 'pat-pm');
-    render(<App />);
-    expect(await screen.findByTestId('current-user')).toHaveTextContent('Pat');
+    expect(
+      await screen.findByText('Pat Placeholder (Product manager)', {
+        selector: 'p',
+      }),
+    ).toBeVisible();
+    expect(localStorage.getItem('demo-user')).toBe('pat-pm');
   });
 
   it('goes back to a known person if the remembered one has gone', async () => {
-    localStorage.setItem('demo-user', 'nobody');
-    render(<App />);
+    open('/', 'nobody');
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The API does not know this user.',
     );
@@ -68,8 +47,8 @@ describe('App', () => {
   });
 
   it('explains a failure and lets the person try again', async () => {
-    fakeApi.mockRejectedValueOnce(new Error('offline'));
-    render(<App />);
+    api.fetchMock.mockRejectedValueOnce(new Error('offline'));
+    open();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Cannot reach the API.',
     );
@@ -78,8 +57,94 @@ describe('App', () => {
   });
 
   it('treats an unexpected answer as a failure', async () => {
-    fakeApi.mockResolvedValueOnce(Response.json({ odd: true }));
-    render(<App />);
+    api.fetchMock.mockResolvedValueOnce(Response.json({ odd: true }));
+    open();
     expect(await screen.findByRole('alert')).toBeVisible();
+  });
+});
+
+describe('the list of ideas', () => {
+  it('shows the front office board first, with totals', async () => {
+    open('/', 'pat-pm');
+    expect(
+      await screen.findByRole('heading', { name: 'Front office ideas' }),
+    ).toBeVisible();
+    const card = (await screen.findByText('Bigger text')).closest('li');
+    expect(card).toHaveTextContent('Easier to read.');
+    expect(card).toHaveTextContent('1 vote');
+    expect(card).toHaveTextContent('2 comments');
+  });
+
+  it('shows only the title when there is no public summary', async () => {
+    open();
+    const card = (await screen.findByText('Meeting notes')).closest('li');
+    expect(card?.querySelector('p')).toBeNull();
+  });
+
+  it('has a tab for each status', async () => {
+    open();
+    const tabs = await screen.findByRole('navigation', { name: 'Idea status' });
+    expect(
+      within(tabs).getByRole('link', { name: 'Open for votes (2)' }),
+    ).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(
+      within(tabs).getByRole('link', { name: 'In progress (1)' }),
+    );
+    expect(await screen.findByText('Shortcuts')).toBeVisible();
+    expect(screen.queryByText('Bigger text')).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: 'Released (0)' }));
+    expect(
+      await screen.findByText('There are no ideas here at the moment.'),
+    ).toBeVisible();
+  });
+
+  it('hides the board switcher from someone with one board', async () => {
+    open();
+    await screen.findByText('Bigger text');
+    expect(screen.queryByLabelText('Board')).toBeNull();
+  });
+
+  it('lets someone with several boards switch', async () => {
+    open('/', 'pat-pm');
+    fireEvent.change(await screen.findByLabelText('Board'), {
+      target: { value: 'operations' },
+    });
+    expect(await screen.findByText('Shared folders')).toBeVisible();
+    expect(screen.queryByText('Bigger text')).toBeNull();
+  });
+
+  it('explains when someone has no boards', async () => {
+    const sam = api.people['sam-staff'];
+    if (sam) sam.boards = [];
+    open();
+    expect(
+      await screen.findByText('You do not have access to any boards yet.'),
+    ).toBeVisible();
+  });
+
+  it('explains when someone opens a board they cannot see', async () => {
+    open('/boards/operations');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You cannot see this board, or it does not exist.',
+    );
+  });
+});
+
+describe('the idea page', () => {
+  it('opens from the list and links to Jira', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('link', { name: 'Bigger text' }));
+    expect(
+      await screen.findByRole('link', { name: /See this idea in Jira/ }),
+    ).toHaveAttribute('href', 'https://example.com/browse/1');
+    fireEvent.click(screen.getByRole('link', { name: 'Back to ideas' }));
+    expect(await screen.findByText('Meeting notes')).toBeVisible();
+  });
+
+  it('explains when the idea is missing or private', async () => {
+    open('/ideas/4');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You cannot see this idea, or it is no longer here.',
+    );
   });
 });

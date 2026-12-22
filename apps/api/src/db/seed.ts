@@ -1,8 +1,7 @@
+import { DEFAULT_BOARD_ID } from '@idea-voting/shared';
 import type { Database } from './database.ts';
 import { boardAccess, boards, users } from './schema.ts';
 import { addVote } from './votes.ts';
-
-export const DEFAULT_BOARD_ID = 'front-office';
 
 const BOARDS = [
   { id: DEFAULT_BOARD_ID, name: 'Front office', jiraProjectKey: 'FRONT' },

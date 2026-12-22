@@ -1,9 +1,9 @@
 import type { IdeaStatus } from '@idea-voting/shared';
-import { eq, inArray, or } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, or } from 'drizzle-orm';
 import { visibleStatus } from '../ideas/status.ts';
 import type { JiraIdea } from '../jira/client.ts';
 import type { Database } from './database.ts';
-import { boards, ideas, ideaValueAreas } from './schema.ts';
+import { boards, comments, ideas, ideaValueAreas, votes } from './schema.ts';
 
 export type VisibleIdea = typeof ideas.$inferSelect & { status: IdeaStatus };
 
@@ -51,7 +51,15 @@ export function replaceBoardIdeas(
 
 export const listBoards = (db: Database) => db.select().from(boards).all();
 
-/** The ideas on a board that people are allowed to see now. */
+function withStatus(
+  idea: typeof ideas.$inferSelect,
+  now: Date,
+): VisibleIdea | null {
+  const status = visibleStatus(idea, now);
+  return status && { ...idea, status };
+}
+
+/** The ideas on a board that people are allowed to see now, newest first. */
 export function listVisibleIdeas(
   db: Database,
   boardId: string,
@@ -61,9 +69,41 @@ export function listVisibleIdeas(
     .select()
     .from(ideas)
     .where(eq(ideas.boardId, boardId))
+    .orderBy(desc(ideas.createdAt), ideas.jiraIssueId)
     .all()
-    .flatMap((idea) => {
-      const status = visibleStatus(idea, now);
-      return status ? [{ ...idea, status }] : [];
-    });
+    .flatMap((idea) => withStatus(idea, now) ?? []);
+}
+
+/** One idea, or null if it does not exist or people should not see it now. */
+export function findVisibleIdea(
+  db: Database,
+  id: string,
+  now = new Date(),
+): VisibleIdea | null {
+  const idea = db.select().from(ideas).where(eq(ideas.jiraIssueId, id)).get();
+  return idea ? withStatus(idea, now) : null;
+}
+
+/** Vote totals by idea ID. An idea with no votes is left out. */
+export function countVotes(db: Database, ids: string[]) {
+  const rows = db
+    .select({ id: votes.jiraIssueId, total: count() })
+    .from(votes)
+    .where(inArray(votes.jiraIssueId, ids))
+    .groupBy(votes.jiraIssueId)
+    .all();
+  return new Map(rows.map((row) => [row.id, row.total]));
+}
+
+/** Comment totals by idea ID, without archived or deleted comments. */
+export function countVisibleComments(db: Database, ids: string[]) {
+  const rows = db
+    .select({ id: comments.jiraIssueId, total: count() })
+    .from(comments)
+    .where(
+      and(inArray(comments.jiraIssueId, ids), eq(comments.state, 'visible')),
+    )
+    .groupBy(comments.jiraIssueId)
+    .all();
+  return new Map(rows.map((row) => [row.id, row.total]));
 }

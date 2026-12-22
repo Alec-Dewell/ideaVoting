@@ -62,3 +62,20 @@ export type IdeaStatus = z.infer<typeof ideaStatusSchema>;
 
 export const refreshResultSchema = z.object({ refreshedAt: z.iso.datetime() });
 export type RefreshResult = z.infer<typeof refreshResultSchema>;
+
+/** The board people see first, if they have access to it. */
+export const DEFAULT_BOARD_ID = 'front-office';
+
+export const ideaSchema = z.object({
+  id: z.string(),
+  boardId: z.string(),
+  title: z.string(),
+  publicSummary: z.string().nullable(),
+  status: ideaStatusSchema,
+  createdAt: z.iso.datetime(),
+  voteCount: z.number().int().nonnegative(),
+  commentCount: z.number().int().nonnegative(),
+  jiraUrl: z.url({ protocol: /^https$/ }),
+});
+export const ideasSchema = z.array(ideaSchema);
+export type Idea = z.infer<typeof ideaSchema>;

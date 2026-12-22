@@ -8,9 +8,11 @@ import {
   demoUsersSchema,
   errorSchema,
   healthSchema,
+  ideaSchema,
+  ideasSchema,
   refreshResultSchema,
 } from '@idea-voting/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 const registry = new OpenAPIRegistry();
 
@@ -60,6 +62,34 @@ registry.registerPath({
   responses: {
     200: json('The made-up people', demoUsersSchema),
     401: notSignedIn,
+  },
+});
+
+const notFound = json('Missing, or the person cannot see it', errorSchema);
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/boards/{boardId}/ideas',
+  summary: 'The ideas on a board, newest first',
+  security: signedIn,
+  request: { params: z.object({ boardId: z.string() }) },
+  responses: {
+    200: json('The ideas', ideasSchema),
+    401: notSignedIn,
+    404: notFound,
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/ideas/{ideaId}',
+  summary: 'One idea',
+  security: signedIn,
+  request: { params: z.object({ ideaId: z.string() }) },
+  responses: {
+    200: json('The idea', ideaSchema),
+    401: notSignedIn,
+    404: notFound,
   },
 });
 

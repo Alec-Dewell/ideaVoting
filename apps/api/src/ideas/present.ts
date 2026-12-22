@@ -1,0 +1,31 @@
+import type { Idea } from '@idea-voting/shared';
+import type { Database } from '../db/database.ts';
+import {
+  countVisibleComments,
+  countVotes,
+  type VisibleIdea,
+} from '../db/ideas.ts';
+
+// A placeholder. IV-2 adds the real address.
+const JIRA_ADDRESS = 'https://example.com/browse';
+
+/**
+ * Turns database rows into what the page receives. Each field is listed, so
+ * adding a column to the database never sends it to the page by accident.
+ */
+export function presentIdeas(db: Database, ideas: VisibleIdea[]): Idea[] {
+  const ids = ideas.map((idea) => idea.jiraIssueId);
+  const voteCounts = countVotes(db, ids);
+  const commentCounts = countVisibleComments(db, ids);
+  return ideas.map((idea) => ({
+    id: idea.jiraIssueId,
+    boardId: idea.boardId,
+    title: idea.title,
+    publicSummary: idea.publicSummary,
+    status: idea.status,
+    createdAt: idea.createdAt.toISOString(),
+    voteCount: voteCounts.get(idea.jiraIssueId) ?? 0,
+    commentCount: commentCounts.get(idea.jiraIssueId) ?? 0,
+    jiraUrl: `${JIRA_ADDRESS}/${encodeURIComponent(idea.jiraKey)}`,
+  }));
+}

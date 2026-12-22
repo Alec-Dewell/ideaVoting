@@ -1,11 +1,16 @@
-import { currentUserSchema, demoUsersSchema } from '@idea-voting/shared';
+import {
+  currentUserSchema,
+  demoUsersSchema,
+  ideaSchema,
+  ideasSchema,
+} from '@idea-voting/shared';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.ts';
 import { openDatabase, type Database } from './db/database.ts';
 import { listVisibleIdeas } from './db/ideas.ts';
-import { boardAccess } from './db/schema.ts';
+import { boardAccess, comments, ideas } from './db/schema.ts';
 import { seedIfEmpty } from './db/seed.ts';
 import { createRefresher } from './ideas/refresh.ts';
 import { createFakeJira, type FakeJira } from './jira/fake.ts';
@@ -109,5 +114,79 @@ describe('refreshing on demand', () => {
     jira.behaviour.failing = true;
     const response = await send('post', '/api/refresh', 'pat-pm');
     expect(response.status).toBe(503);
+  });
+});
+
+describe('ideas', () => {
+  beforeEach(async () => {
+    await createRefresher(db, jira).refresh();
+  });
+  const listFor = async (userId: string, boardId = 'front-office') =>
+    ideasSchema.parse((await get(`/api/boards/${boardId}/ideas`, userId)).body);
+
+  it('lists what people may see, newest first', async () => {
+    const list = await listFor('sam-staff');
+    expect(list).toHaveLength(9);
+    const dates = list.map((idea) => idea.createdAt);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+
+  it('counts every vote, but only visible comments', async () => {
+    for (const state of ['visible', 'archived', 'deleted'] as const) {
+      db.insert(comments)
+        .values({
+          id: state,
+          userId: 'sam-staff',
+          jiraIssueId: '1001',
+          text: 'Useful',
+          createdAt: new Date(),
+          state,
+          sendingState: 'pending',
+        })
+        .run();
+    }
+    const idea = (await listFor('sam-staff')).find(({ id }) => id === '1001');
+    // Three votes, including one from someone who has left.
+    expect(idea).toMatchObject({ voteCount: 3, commentCount: 1 });
+  });
+
+  it('returns one idea, with no private fields', async () => {
+    const response = await get('/api/ideas/1001', 'sam-staff');
+    expect(ideaSchema.strict().parse(response.body)).toMatchObject({
+      title: 'Remember my last search',
+      status: 'open-for-votes',
+    });
+  });
+
+  it.each([
+    ['a board they cannot see', '/api/boards/operations/ideas'],
+    ['a board that does not exist', '/api/boards/nothing/ideas'],
+    ['an idea on a board they cannot see', '/api/ideas/2001'],
+    ['an idea that does not exist', '/api/ideas/nothing'],
+    ['an idea a PM has not opened yet', '/api/ideas/1005'],
+  ])('refuses a request for %s', async (_name, path) => {
+    const response = await get(path, 'sam-staff');
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: 'Not found, or you cannot see it.',
+    });
+  });
+
+  it('lets someone with both boards see both', async () => {
+    expect(await listFor('terry-staff')).toHaveLength(9);
+    expect(await listFor('terry-staff', 'operations')).toHaveLength(3);
+  });
+
+  it('shows nothing to someone with no boards', async () => {
+    db.delete(boardAccess).where(eq(boardAccess.userId, 'sam-staff')).run();
+    const me = await get('/api/me', 'sam-staff');
+    expect(currentUserSchema.parse(me.body).boards).toEqual([]);
+    const list = await get('/api/boards/front-office/ideas', 'sam-staff');
+    expect(list.status).toBe(404);
+  });
+
+  it('answers an empty list when a board has no ideas', async () => {
+    db.delete(ideas).run();
+    expect(await listFor('sam-staff')).toEqual([]);
   });
 });

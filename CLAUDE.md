@@ -48,6 +48,7 @@ Run `npm run check` and `npm run test:e2e` before opening a pull request.
 - Node runs the TypeScript files directly, so imports include the `.ts` extension, and enums and other syntax that needs compiling are not allowed.
 - Check every request body with `validateBody`, and every answer the page receives with a schema from `packages/shared`.
 - Add each new route to `apps/api/src/openapi.ts`, using the same schema that checks it.
+- `apps/api/src/ideas/present.ts` lists every field about an idea that the page receives. Add a field there only when people should see it.
 - Only `apps/api/src/current-user.ts` decides who is asking. Routes use `currentUser(res)`, and every route in `routes.ts` needs a known user.
 - The API listens on 127.0.0.1 only. Do not change this.
 - TypeScript stays on version 6.0 until `typescript-eslint` supports version 7.

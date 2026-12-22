@@ -2,6 +2,8 @@ import {
   currentUserSchema,
   DEMO_USER_HEADER,
   demoUsersSchema,
+  ideaSchema,
+  ideasSchema,
 } from '@idea-voting/shared';
 import type { z } from 'zod';
 
@@ -35,3 +37,18 @@ export const getMe = (userId: string, signal?: AbortSignal) =>
 
 export const getDemoUsers = (userId: string, signal?: AbortSignal) =>
   callApi('/demo-users', demoUsersSchema, userId, signal);
+
+export const getIdeas = (
+  userId: string,
+  boardId: string,
+  signal?: AbortSignal,
+) =>
+  callApi(
+    `/boards/${encodeURIComponent(boardId)}/ideas`,
+    ideasSchema,
+    userId,
+    signal,
+  );
+
+export const getIdea = (userId: string, id: string, signal?: AbortSignal) =>
+  callApi(`/ideas/${encodeURIComponent(id)}`, ideaSchema, userId, signal);
