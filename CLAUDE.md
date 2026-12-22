@@ -13,11 +13,12 @@ This repository is public. Keep the detailed plan and anything about the organis
 ```text
 Browser (React)  ->  API (Express)  ->  Database (IV-17)
                           |
-                          ->  Jira interface (IV-34)  ->  fake Jira, later the real one
+                          ->  Jira interface  ->  fake Jira, later the real one
 ```
 
 - The web page holds no security rules, because anyone can change what runs in their own browser. The API makes every decision.
-- The database and the Jira interface do not exist yet. The tickets shown add them.
+- The app talks to Jira only through the interface in `apps/api/src/jira/client.ts`. `JIRA_MODE` picks the version, and only the fake exists. Any version must pass the tests in `contract.ts`.
+- The database does not exist yet. IV-17 adds it.
 - The approved build plan and data model are in the description of IV-14.
 
 ## Folders

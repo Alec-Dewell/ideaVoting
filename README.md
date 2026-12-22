@@ -48,4 +48,9 @@ The same checks run on every pull request.
 
 ## Settings
 
-There are no secrets and nothing to set up. Keep the API on its default port, 3001, because the page expects it there.
+There are no secrets, and the app runs without any settings.
+
+| Setting     | Default | What it does                                                                       |
+| ----------- | ------- | ---------------------------------------------------------------------------------- |
+| `JIRA_MODE` | `fake`  | Which Jira to use. Only the fake one exists, so the API refuses to start on `real` |
+| `PORT`      | `3001`  | The API's port. Leave it alone, because the page expects the API there             |

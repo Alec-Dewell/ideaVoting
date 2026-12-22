@@ -10,3 +10,17 @@ export const errorSchema = z.object({
   details: z.array(z.string()).optional(),
 });
 export type ApiError = z.infer<typeof errorSchema>;
+
+export const VALUE_AREAS = [
+  'Future Proofing',
+  'Productivity Gain',
+  'Enabling Scale',
+  'Revenue Generation',
+  'Cost Reduction',
+  'Core Metric Performance',
+  'Employee Experience',
+  'Candidate / Client Experience',
+  'Risk Reduction',
+] as const;
+export const valueAreaSchema = z.enum(VALUE_AREAS);
+export type ValueArea = z.infer<typeof valueAreaSchema>;

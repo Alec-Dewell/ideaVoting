@@ -1,11 +1,15 @@
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createJiraClient } from './jira/index.ts';
 
-const { port } = loadConfig(process.env);
+const config = loadConfig(process.env);
+
+// Nothing uses this yet (IV-18 will), but a bad setting should stop the start-up.
+createJiraClient(config.jiraMode);
 
 // 127.0.0.1 means only this computer can connect.
-createApp().listen(port, '127.0.0.1', (error) => {
+createApp().listen(config.port, '127.0.0.1', (error) => {
   if (error) throw error;
-  console.log(`API running at http://127.0.0.1:${port}/api/health`);
-  console.log(`Swagger page at http://127.0.0.1:${port}/api/docs/`);
+  console.log(`API running at http://127.0.0.1:${config.port}/api/health`);
+  console.log(`Swagger page at http://127.0.0.1:${config.port}/api/docs/`);
 });

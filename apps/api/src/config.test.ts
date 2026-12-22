@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
 
 describe('loadConfig', () => {
-  it('uses port 3001 when none is set', () => {
-    expect(loadConfig({})).toEqual({ port: 3001 });
+  it('uses safe defaults when nothing is set', () => {
+    expect(loadConfig({})).toEqual({ port: 3001, jiraMode: 'fake' });
   });
 
-  it('refuses a port that is not a number', () => {
-    expect(() => loadConfig({ PORT: 'abc' })).toThrow('Invalid settings');
+  it.each([{ PORT: 'abc' }, { JIRA_MODE: 'live' }])('refuses %o', (env) => {
+    expect(() => loadConfig(env)).toThrow('Invalid settings');
   });
 });
