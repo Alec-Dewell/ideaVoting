@@ -4,79 +4,49 @@
 !.env.example
 *.pem
 *.key
+*.pfx
 
-# ---------- Python / FastAPI ----------
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
+# ---------- Dependencies ----------
+node_modules/
 
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Packaging
-build/
+# ---------- Build output ----------
 dist/
-*.egg-info/
-*.egg
-.eggs/
-pip-log.txt
+build/
+*.tsbuildinfo
+.vite/
 
-# Testing, linting and type checking
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.pyre/
-.tox/
-.nox/
-.hypothesis/
-.coverage
-.coverage.*
-coverage.xml
-htmlcov/
+# ---------- Test output ----------
+coverage/
+playwright-report/
+blob-report/
+test-results/
+playwright/.auth/
 
-# Jupyter
-.ipynb_checkpoints/
+# ---------- Tool caches ----------
+.eslintcache
+.npm/
+.scannerwork/
+.dccache
 
-# Local databases
+# ---------- Local databases, dumps and exports ----------
+# Migration files (.sql) are deliberately not ignored: they must be committed
 *.db
 *.db-journal
 *.db-shm
 *.db-wal
 *.sqlite
 *.sqlite3
-
-# ---------- Node / Next.js ----------
-node_modules/
-.next/
-out/
-.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-.pnpm-store/
-*.tsbuildinfo
-next-env.d.ts
-.turbo/
-.vercel/
-
-# Testing
-coverage/
-playwright-report/
-test-results/
+*.sqlite-*
+*.sqlite3-*
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+*.dacpac
 
 # ---------- Logs and temporary files ----------
 logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 *.tmp
 
 # ---------- Editors and OS ----------
