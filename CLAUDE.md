@@ -1,0 +1,89 @@
+# Idea Voting
+
+## Purpose
+
+A learning project for vibe coding. People see ideas, vote on them and say why they matter. It runs on one computer with made-up data and a stand-in for Jira.
+
+Explain choices in plain English, keep changes small, and help the owner understand the code.
+
+This repository is public. Keep the detailed plan and anything about the organisation in Jira.
+
+## Architecture
+
+```text
+Browser (React)  ->  API (Express)  ->  Database (IV-17)
+                          |
+                          ->  Jira interface (IV-34)  ->  fake Jira, later the real one
+```
+
+- The web page holds no security rules, because anyone can change what runs in their own browser. The API makes every decision.
+- The database and the Jira interface do not exist yet. The tickets shown add them.
+- The approved build plan and data model are in the description of IV-14.
+
+## Folders
+
+```text
+apps/web          the React page
+apps/api          the Express API
+packages/shared   data shapes used by both, written as Zod schemas
+e2e               browser tests
+```
+
+## Commands
+
+- `npm run dev`: run the app
+- `npm run check`: formatting, linting, types and tests
+- `npm run test:e2e`: browser tests
+- `npm run format`: fix formatting
+
+Run `npm run check` and `npm run test:e2e` before opening a pull request.
+
+## Code conventions
+
+- Node runs the TypeScript files directly, so imports include the `.ts` extension, and enums and other syntax that needs compiling are not allowed.
+- Check every request body with `validateBody`, and every answer the page receives with a schema from `packages/shared`.
+- Add each new route to `apps/api/src/openapi.ts`, using the same schema that checks it.
+- The API listens on 127.0.0.1 only. Do not change this.
+- TypeScript stays on version 6.0 until `typescript-eslint` supports version 7.
+
+## How tickets move
+
+Tickets are in the Jira project IV.
+
+| Column      | Meaning                                                                                      | Who moves a ticket out                  |
+| ----------- | -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Scoping     | A question is open, and the answer would change what gets built or whether it is done at all | A person, once the question is answered |
+| To Do       | The ticket is clear enough to start once its blockers are done                               | Whoever picks it up                     |
+| In Progress | Someone is working on it, or it is waiting for review                                        | A person, after approving the work      |
+| Done        | A person has approved it and any code is merged                                              | Nobody. Raise a new ticket instead      |
+
+Scoping is about whether a ticket is clear. Labels are about who does the work. A ticket that is clear but waiting for another ticket stays in To Do.
+
+### Labels
+
+- `claude-code`: Claude Code does the work
+- `needs-human`: a person does the work
+- `in-review`: the work is finished and waiting for a person to approve it
+- `needs-shaping`: the idea itself is not agreed yet
+
+### Rules for Scoping
+
+1. Every ticket in Scoping has an "Input needed" comment listing the open questions and who can answer them.
+2. Claude Code may read, research and suggest answers in a comment. It must not build, or treat its own suggestion as the answer.
+3. When a question is answered, update the description so it holds the decision.
+4. A person moves the ticket to To Do when no questions are left.
+5. If a question comes up during a build, stop. Comment with the exact question and who can answer it, move the ticket to Scoping and pick up another ready ticket.
+6. New tickets start in Scoping unless they have no open questions.
+
+### Rules for Claude Code
+
+1. Pick up a ticket only if it is in To Do, is labelled `claude-code` and every ticket blocking it is in Done. Ignore five old links: IV-10 blocks IV-12, IV-10 blocks IV-14, IV-15 blocks IV-16, IV-2 blocks IV-18, and IV-3 blocks IV-4.
+2. Check the column by its name. Jira counts Scoping as "in progress" in its status category.
+3. Work on one ticket at a time. Move it to In Progress and add a short plan as a comment on that ticket.
+4. Put the ticket key in the branch name and pull request title. Use Conventional Commits.
+5. When the work is ready, open a pull request. Explain what changed and why in plain English, how to try it, and the test results. Then comment on the ticket being worked on with the link, and add `in-review` to it. For work without code, put the result in a comment on that ticket and add `in-review`.
+6. Never approve or merge your own pull request. Move a ticket to Done only after a person has approved it and merged any code.
+7. Do not widen a ticket. Raise a new one.
+8. For `needs-human` tickets, draft material if asked. Do not move them.
+9. Do not edit IV-1. Do not read from or write to live JPD boards.
+10. Never put secrets, or staff, candidate or client data, in code, tickets or test data.
