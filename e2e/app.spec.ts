@@ -1,21 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-test('the page shows that it has reached the API', async ({ page }) => {
+test('you can switch between made-up people', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Idea Voting',
   );
-  await expect(page.getByRole('status')).toHaveText('Connected to the API.');
+  await expect(page.getByTestId('current-user')).toHaveText(
+    'Sam Sample (Staff)',
+  );
+  await page.getByLabel('Switch user').selectOption('pat-pm');
+  await expect(page.getByTestId('current-user')).toHaveText(
+    'Pat Placeholder (Product manager)',
+  );
 });
 
 test('the page recovers after the API was unavailable', async ({ page }) => {
-  await page.route('**/api/health', (route) => route.abort());
+  await page.route('**/api/me', (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('Cannot reach the API.');
 
-  await page.unroute('**/api/health');
+  await page.unroute('**/api/me');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('status')).toHaveText('Connected to the API.');
+  await expect(page.getByTestId('current-user')).toBeVisible();
 });
 
 test('the Swagger page lists the health check', async ({ page }) => {

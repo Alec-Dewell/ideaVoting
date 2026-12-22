@@ -2,9 +2,31 @@ import {
   OpenAPIRegistry,
   OpenApiGeneratorV31,
 } from '@asteasolutions/zod-to-openapi';
-import { healthSchema } from '@idea-voting/shared';
+import {
+  currentUserSchema,
+  DEMO_USER_HEADER,
+  demoUsersSchema,
+  errorSchema,
+  healthSchema,
+} from '@idea-voting/shared';
+import type { z } from 'zod';
 
 const registry = new OpenAPIRegistry();
+
+// Adds an Authorize button to the Swagger page.
+const demoUser = registry.registerComponent('securitySchemes', 'demoUser', {
+  type: 'apiKey',
+  in: 'header',
+  name: DEMO_USER_HEADER,
+  description: 'The ID of a made-up person, such as sam-staff',
+});
+const signedIn = [{ [demoUser.name]: [] }];
+
+const json = (description: string, schema: z.ZodType) => ({
+  description,
+  content: { 'application/json': { schema } },
+});
+const notSignedIn = json('No user, or an unknown one', errorSchema);
 
 registry.registerPath({
   method: 'get',
@@ -15,6 +37,28 @@ registry.registerPath({
       description: 'The API is running',
       content: { 'application/json': { schema: healthSchema } },
     },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/me',
+  summary: 'The current person, their role and their boards',
+  security: signedIn,
+  responses: {
+    200: json('The current person', currentUserSchema),
+    401: notSignedIn,
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/demo-users',
+  summary: 'The made-up people you can switch between',
+  security: signedIn,
+  responses: {
+    200: json('The made-up people', demoUsersSchema),
+    401: notSignedIn,
   },
 });
 

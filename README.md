@@ -2,7 +2,7 @@
 
 A learning project: a website where people can see ideas, vote on them and say why they matter. It runs only on your own computer and uses made-up data.
 
-So far it is a skeleton. The page checks that it can reach the API, and nothing else.
+It is being built one ticket at a time. There is no sign-in: a menu on the page lets you choose which made-up person you are.
 
 ## Set up
 
@@ -24,7 +24,7 @@ npm run dev
 
 Then open:
 
-- the page: <http://127.0.0.1:5173>. It should say "Connected to the API."
+- the page: <http://127.0.0.1:5173>. Use the menu to switch between made-up people.
 - the Swagger page, which describes the API: <http://127.0.0.1:5173/api/docs/>
 
 Press `Ctrl+C` to stop.
@@ -54,10 +54,12 @@ To delete it and start again, stop the app and run `npm run db:reset`.
 
 ## Settings
 
-There are no secrets, and the app runs without any settings.
+There are no secrets. The settings for running the app on your own computer are in `apps/api/local.env`, and the rest have defaults.
 
-| Setting         | Default                        | What it does                                                                       |
-| --------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| `JIRA_MODE`     | `fake`                         | Which Jira to use. Only the fake one exists, so the API refuses to start on `real` |
-| `DATABASE_FILE` | `apps/api/data/idea-voting.db` | Where the database is kept                                                         |
-| `PORT`          | `3001`                         | The API's port. Leave it alone, because the page expects the API there             |
+| Setting         | Default                        | What it does                                                                             |
+| --------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `JIRA_MODE`     | `fake`                         | Which Jira to use. Only the fake one exists, so the API refuses to start on `real`       |
+| `NODE_ENV`      | `production`                   | Where the app is running. `local.env` sets it to `development`                           |
+| `USER_SWITCHER` | `off`                          | Lets you choose a made-up person. The API refuses to start if this is `on` in production |
+| `DATABASE_FILE` | `apps/api/data/idea-voting.db` | Where the database is kept                                                               |
+| `PORT`          | `3001`                         | The API's port. Leave it alone, because the page expects the API there                   |
