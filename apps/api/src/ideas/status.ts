@@ -25,7 +25,8 @@ export function visibleStatus(idea: IdeaFacts, now: Date): IdeaStatus | null {
     case undefined:
       return null;
     case 'open-for-votes':
-      // Hidden until a PM has checked it and turned the flag on.
+    case 'not-going-ahead':
+      // The same flag brings an idea into the app and keeps a parked one there.
       return idea.openToVoting ? status : null;
     case 'in-progress':
       return status;
@@ -35,8 +36,5 @@ export function visibleStatus(idea: IdeaFacts, now: Date): IdeaStatus | null {
       lastShown.setUTCMonth(lastShown.getUTCMonth() + RELEASED_MONTHS_SHOWN);
       return now < lastShown ? status : null;
     }
-    case 'not-going-ahead':
-      // Shown only if suggested through the website, which IV-31 adds.
-      return null;
   }
 }

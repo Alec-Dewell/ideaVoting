@@ -128,7 +128,7 @@ describe('ideas', () => {
 
   it('lists what people may see, newest first', async () => {
     const list = await listFor('sam-staff');
-    expect(list).toHaveLength(9);
+    expect(list).toHaveLength(11);
     const dates = list.map((idea) => idea.createdAt);
     expect(dates).toEqual([...dates].sort().reverse());
   });
@@ -160,6 +160,7 @@ describe('ideas', () => {
       reach: 4,
       valueAreas: ['Employee Experience', 'Productivity Gain'],
       releasedAt: null,
+      reason: null,
     });
   });
 
@@ -177,8 +178,29 @@ describe('ideas', () => {
     });
   });
 
+  it('sends a parked idea with its reason, only while its flag is on', async () => {
+    const parked = await get('/api/ideas/1012', 'sam-staff');
+    expect(parked.body).toMatchObject({
+      status: 'not-going-ahead',
+      reason: 'It would slow the page down for people on older laptops.',
+    });
+    expect((await get('/api/ideas/1016', 'sam-staff')).status).toBe(404);
+  });
+
+  it('leaves out an old reason once an idea is reopened', async () => {
+    db.update(ideas)
+      .set({ statusId: FRONT_OFFICE_STATUS.newIdea })
+      .where(eq(ideas.jiraIssueId, '1012'))
+      .run();
+    const response = await get('/api/ideas/1012', 'sam-staff');
+    expect(response.body).toMatchObject({
+      status: 'open-for-votes',
+      reason: null,
+    });
+  });
+
   it('lets someone with both boards see both', async () => {
-    expect(await listFor('terry-staff')).toHaveLength(9);
+    expect(await listFor('terry-staff')).toHaveLength(11);
     expect(await listFor('terry-staff', 'operations')).toHaveLength(3);
   });
 
@@ -253,6 +275,10 @@ describe('voting', () => {
     expect((await unvote('terry-staff', '1001')).status).toBe(409);
     const response = await get('/api/ideas/1001', 'terry-staff');
     expect(response.body).toMatchObject({ voteCount: 3, hasVoted: true });
+  });
+
+  it('is refused on a parked idea, even though its flag is on', async () => {
+    expect((await vote('sam-staff', '1012')).status).toBe(409);
   });
 
   it('is refused when a PM turns the flag off', async () => {

@@ -74,6 +74,8 @@ export const ideaSchema = z.object({
   status: ideaStatusSchema,
   createdAt: z.iso.datetime(),
   releasedAt: z.iso.datetime().nullable(),
+  /** Why it is not going ahead. Null for any other status. */
+  reason: z.string().nullable(),
   /** How many people it affects, from 1 to 5. */
   reach: z.number().int().min(1).max(5).nullable(),
   valueAreas: z.array(valueAreaSchema),

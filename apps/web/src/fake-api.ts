@@ -13,6 +13,7 @@ function idea(id: string, extra: Partial<Idea>): Idea {
     status: 'open-for-votes',
     createdAt: '2026-01-15T10:00:00.000Z',
     releasedAt: null,
+    reason: null,
     reach: null,
     valueAreas: [],
     hasVoted: false,

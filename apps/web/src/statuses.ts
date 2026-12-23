@@ -7,16 +7,17 @@ export const STATUS_NAMES: Record<IdeaStatus, string> = {
   'not-going-ahead': 'Not going ahead',
 };
 
+/** The steps an idea goes through, in order. */
+export const STEPS = ['open-for-votes', 'in-progress', 'released'] as const;
+
+/** The lists on the All ideas page, in order. */
+export const TABS = [...STEPS, 'not-going-ahead'] as const;
+
 export const SORTS = { newest: 'Newest', votes: 'Most votes' } as const;
 export type Sort = keyof typeof SORTS;
 
+// These read the page address, which anyone can edit.
 export const readSort = (value: string | null): Sort =>
   value === 'votes' ? 'votes' : 'newest';
-
-/** The tabs on the list, in order. IV-21 adds "Not going ahead". */
-export const TABS = ['open-for-votes', 'in-progress', 'released'] as const;
-export type Tab = (typeof TABS)[number];
-
-/** Reads a tab from the page address, which anyone can edit. */
-export const readTab = (value: string | null): Tab =>
+export const readTab = (value: string | null): IdeaStatus =>
   TABS.find((tab) => tab === value) ?? 'open-for-votes';

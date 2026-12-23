@@ -1,5 +1,5 @@
 import type { Idea } from '@idea-voting/shared';
-import { STATUS_NAMES, TABS } from './statuses.ts';
+import { STATUS_NAMES, STEPS } from './statuses.ts';
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-GB', {
@@ -8,13 +8,20 @@ const formatDate = (date: string) =>
     year: 'numeric',
   });
 
-/** How far an idea has got, from voting to release. */
+/** How far an idea has got, from voting to release, or why it stopped. */
 export function Journey({ idea }: { idea: Idea }) {
-  const current = TABS.findIndex((step) => step === idea.status);
-  if (current === -1) return <p>{STATUS_NAMES[idea.status]}</p>;
+  const current = STEPS.findIndex((step) => step === idea.status);
+  if (current === -1) {
+    return (
+      <section className="stopped">
+        <h3>{STATUS_NAMES[idea.status]}</h3>
+        <p>{idea.reason ?? 'No reason given yet'}</p>
+      </section>
+    );
+  }
   return (
     <ol className="journey" aria-label="Progress">
-      {TABS.map((step, index) => (
+      {STEPS.map((step, index) => (
         <li
           key={step}
           className={index <= current ? 'reached' : undefined}

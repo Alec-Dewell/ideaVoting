@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('you can switch between made-up people', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Idea Voting',
+    'Would this help you?',
   );
   const switcher = page.getByLabel('Viewing as');
   await expect(switcher).toHaveValue('sam-staff');

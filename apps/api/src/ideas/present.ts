@@ -33,6 +33,8 @@ export function presentIdeas(
     status: idea.status,
     createdAt: idea.createdAt.toISOString(),
     releasedAt: idea.releasedAt?.toISOString() ?? null,
+    // Jira can keep an old reason after an idea is reopened, so leave it out.
+    reason: idea.status === 'not-going-ahead' ? idea.reason : null,
     reach: idea.reach,
     valueAreas: valueAreas.get(idea.jiraIssueId) ?? [],
     hasVoted: voted.has(idea.jiraIssueId),
